@@ -71,24 +71,49 @@ def capture_handshake(target: Network, interface: str = "wlan0",
             "error": "butuh akses root — jalankan dengan sudo",
         }
 
-    last: dict = {}
-    for attempt in range(1, rounds + 1):
-        prefix = _capture_prefix(output_dir, target)
-        hop = bool(brutal and attempt > 1)
-        if method == "airodump":
-            last = _capture_airodump(target, interface, duration, prefix, deauth,
-                                     deauth_duration, hop_channels=hop)
-        else:
-            last = _capture_scapy(target, interface, duration, prefix, deauth,
-                                  deauth_duration)
-        last["attempts"] = attempt
-        if last.get("handshake_captured"):
-            return last
-        if attempt < rounds:
-            utils.log(f"Percobaan {attempt}/{rounds} belum menghasilkan handshake; "
-                      f"melanjut ke percobaan berikutnya...", "warn", "HANDSHAKE")
-    last["attempts"] = rounds
-    return last
+    # --- Masuk monitor mode SEKALI; dipakai bersama semua ronde ---
+    from . import scanner
+    mon_iface = interface
+    switched = False
+    if _is_root() and not scanner.is_monitor_mode(interface):
+        utils.log(f"Mengaktifkan mode monitor di {interface}...", "info", "HANDSHAKE")
+        mon_iface = _enter_monitor_mode(interface, target.channel or 6)
+        if not mon_iface:
+            return {"tool": method, "target": target.ssid, "bssid": target.bssid,
+                    "capture_file": "", "handshake_captured": False,
+                    "error": "gagal mengaktifkan mode monitor"}
+        switched = True
+    elif scanner.is_monitor_mode(interface):
+        utils.log(f"Interface {interface} sudah di monitor mode.", "info", "HANDSHAKE")
+
+    try:
+        last: dict = {}
+        for attempt in range(1, rounds + 1):
+            prefix = _capture_prefix(output_dir, target)
+            if attempt > 1:
+                _kill_stragglers(mon_iface)  # pastikan state bersih antar-ronde
+            if method == "airodump":
+                last = _capture_airodump(target, mon_iface, duration, prefix, deauth,
+                                         deauth_duration,
+                                         hop_channels=bool(brutal and attempt > 1))
+            else:
+                last = _capture_scapy(target, mon_iface, duration, prefix, deauth,
+                                      deauth_duration)
+            last["attempts"] = attempt
+            if last.get("handshake_captured"):
+                return last
+            if attempt < rounds:
+                utils.log(f"Percobaan {attempt}/{rounds} belum menghasilkan handshake; "
+                          f"melanjut ke percobaan berikutnya...", "warn", "HANDSHAKE")
+        last["attempts"] = rounds
+        return last
+    finally:
+        if switched:
+            if _restore_managed_mode(mon_iface):
+                utils.log(f"Mode {mon_iface} dikembalikan ke managed.", "info", "HANDSHAKE")
+            else:
+                utils.log(f"Interface {mon_iface} tertinggal di monitor mode; pulihkan manual: "
+                          f"sudo iw dev {mon_iface} set type managed", "warn", "HANDSHAKE")
 
 
 def _capture_prefix(output_dir: str, target: Network) -> str:
@@ -117,67 +142,146 @@ def _is_root() -> bool:
     return hasattr(os, "geteuid") and os.geteuid() == 0
 
 
-def _enter_monitor_mode(interface: str, channel: int = 0) -> bool:
-    """Ubah interface ke mode monitor (butuh root)."""
-    iw = utils.find_tool("iw") or "iw"
+def _iface_exists(name: str) -> bool:
+    """Cek apakah interface ada (ip link show)."""
     ip = utils.find_tool("ip") or "ip"
     try:
-        subprocess.run([ip, "link", "set", interface, "down"],
-                       capture_output=True, text=True, timeout=5)
-        r = subprocess.run([iw, "dev", interface, "set", "type", "monitor"],
-                           capture_output=True, text=True, timeout=5)
-        if r.returncode != 0:
-            err = (r.stderr or r.stdout or "").strip()
-            utils.log(f"Gagal set mode monitor di {interface}: {err}", "error", "HANDSHAKE")
-            subprocess.run([ip, "link", "set", interface, "up"],
-                           capture_output=True, text=True, timeout=5)
-            return False
-        subprocess.run([ip, "link", "set", interface, "up"],
-                       capture_output=True, text=True, timeout=5)
-        time.sleep(0.5)
-        if channel:
-            subprocess.run([iw, "dev", interface, "set", "channel", str(channel)],
-                           capture_output=True, text=True, timeout=5)
-        return True
-    except Exception as e:
-        utils.log(f"Gagal mengaktifkan mode monitor: {e}", "error", "HANDSHAKE")
-        return False
-
-
-def _restore_managed_mode(interface: str) -> bool:
-    """Kembalikan interface ke mode managed setelah capture."""
-    iw = utils.find_tool("iw") or "iw"
-    ip = utils.find_tool("ip") or "ip"
-    try:
-        subprocess.run([ip, "link", "set", interface, "down"],
-                       capture_output=True, text=True, timeout=5)
-        r = subprocess.run([iw, "dev", interface, "set", "type", "managed"],
-                           capture_output=True, text=True, timeout=5)
-        subprocess.run([ip, "link", "set", interface, "up"],
-                       capture_output=True, text=True, timeout=5)
+        r = subprocess.run([ip, "link", "show", name], capture_output=True,
+                           text=True, timeout=10)
         return r.returncode == 0
     except Exception:
         return False
 
 
+def _set_channel(iw: str, iface: str, channel: int) -> None:
+    """Set kanal interface (abaikan gagal — airodump bisa menyesuaikan sendiri)."""
+    try:
+        subprocess.run([iw, "dev", iface, "set", "channel", str(channel)],
+                       capture_output=True, text=True, timeout=15)
+    except Exception:
+        pass
+
+
+def _airmon_start(airmon: str, interface: str):
+    """Jalankan airmon-ng start; kembalikan nama interface monitor (atau None)."""
+    try:
+        r = subprocess.run([airmon, "start", interface], capture_output=True,
+                           text=True, timeout=40)
+        out = (r.stdout or "") + (r.stderr or "")
+        m = re.search(r"->\s*([A-Za-z0-9_.:-]+)", out)
+        if m and _iface_exists(m.group(1)):
+            return m.group(1)
+        if _iface_exists(interface):
+            return interface
+    except Exception:
+        pass
+    return None
+
+
+def _enter_monitor_mode(interface: str, channel: int = 0):
+    """Ubah interface ke mode monitor — bandel: retry + fallback airmon-ng/iw.
+
+    Mengembalikan nama interface monitor (mungkin berubah bila pakai
+    airmon-ng), atau None bila gagal setelah beberapa percobaan.
+    """
+    iw = utils.find_tool("iw") or "iw"
+    ip = utils.find_tool("ip") or "ip"
+    airmon = utils.find_tool("airmon-ng")
+
+    for attempt in range(1, 4):
+        # 1) airmon-ng — paling andal lintas driver/dongle
+        if airmon:
+            mon = _airmon_start(airmon, interface)
+            if mon:
+                utils.log(f"Mode monitor aktif via airmon-ng pada {mon}.",
+                          "info", "HANDSHAKE")
+                if channel:
+                    _set_channel(iw, mon, channel)
+                return mon
+        # 2) iw + ip (fallback manual)
+        try:
+            subprocess.run([ip, "link", "set", interface, "down"],
+                           capture_output=True, text=True, timeout=20)
+            r = subprocess.run([iw, "dev", interface, "set", "type", "monitor"],
+                               capture_output=True, text=True, timeout=20)
+            if r.returncode == 0:
+                subprocess.run([ip, "link", "set", interface, "up"],
+                               capture_output=True, text=True, timeout=20)
+                time.sleep(0.5)
+                if channel:
+                    _set_channel(iw, interface, channel)
+                utils.log(f"Mode monitor aktif via iw pada {interface}.",
+                          "info", "HANDSHAKE")
+                return interface
+            err = (r.stderr or r.stdout or "").strip()
+            utils.log(f"Percobaan {attempt}: gagal set monitor ({err or 'tanpa pesan'})",
+                      "warn", "HANDSHAKE")
+        except subprocess.TimeoutExpired:
+            utils.log(f"Percobaan {attempt}: ip/iw timeout (interface lambat merespons)",
+                      "warn", "HANDSHAKE")
+        except Exception as e:
+            utils.log(f"Percobaan {attempt}: {e}", "warn", "HANDSHAKE")
+        time.sleep(1.5)
+
+    utils.log(f"Gagal mengaktifkan mode monitor di {interface} setelah 3 percobaan.",
+              "error", "HANDSHAKE")
+    return None
+
+
+def _restore_managed_mode(interface: str) -> bool:
+    """Kembalikan interface ke mode managed — retry + fallback airmon-ng stop."""
+    iw = utils.find_tool("iw") or "iw"
+    ip = utils.find_tool("ip") or "ip"
+    airmon = utils.find_tool("airmon-ng")
+
+    for attempt in range(1, 4):
+        try:
+            subprocess.run([ip, "link", "set", interface, "down"],
+                           capture_output=True, text=True, timeout=20)
+            r = subprocess.run([iw, "dev", interface, "set", "type", "managed"],
+                               capture_output=True, text=True, timeout=20)
+            subprocess.run([ip, "link", "set", interface, "up"],
+                           capture_output=True, text=True, timeout=20)
+            if r.returncode == 0:
+                return True
+        except Exception:
+            pass
+        # Fallback: matikan monitor via airmon-ng
+        if airmon:
+            try:
+                subprocess.run([airmon, "stop", interface], capture_output=True,
+                               text=True, timeout=40)
+                if _iface_exists(interface):
+                    return True
+            except Exception:
+                pass
+        time.sleep(1)
+    return False
+
+
+def _kill_stragglers(interface: str) -> None:
+    """Bunikan proses airodump/aireplay nyangkut milik interface ini antar-ronde."""
+    pkill = utils.find_tool("pkill")
+    if not pkill:
+        return
+    for tool in ("airodump-ng", "aireplay-ng"):
+        try:
+            subprocess.run([pkill, "-f", f"{tool}.*{interface}"],
+                           capture_output=True, text=True, timeout=5)
+        except Exception:
+            pass
+
+
 def _capture_airodump(target: Network, interface: str, duration: int, prefix: str,
                       deauth: bool, deauth_dur: int, hop_channels: bool = False) -> dict:
+    """Capture satu ronde dengan airodump-ng (+ deauth aireplay-ng).
+
+    Monitor mode diasumsikan sudah aktif (diurus pemanggil).
+    """
     airodump = utils.find_tool("airodump-ng")
     if not airodump:
         utils.log("airodump-ng tidak ditemukan; pakai tangkapan scapy.", "warn", "HANDSHAKE")
         return _capture_scapy(target, interface, duration, prefix, deauth, deauth_dur)
-
-    from . import scanner
-    switched = False
-    if not scanner.is_monitor_mode(interface):
-        utils.log(f"Mengaktifkan mode monitor di {interface}...", "info", "HANDSHAKE")
-        if not _enter_monitor_mode(interface, target.channel or 6):
-            return {
-                "tool": "airodump-ng", "target": target.ssid, "bssid": target.bssid,
-                "capture_file": "", "handshake_captured": False,
-                "error": "gagal mengaktifkan mode monitor",
-            }
-        switched = True
 
     deauth_proc = None
     try:
@@ -202,10 +306,11 @@ def _capture_airodump(target: Network, interface: str, duration: int, prefix: st
             cmd += ["-c", str(target.channel or 6)]
         utils.log(f"Menangkap: {' '.join(cmd)}", "info", "HANDSHAKE")
         try:
-            cap_proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            cap_proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                                        stderr=subprocess.STDOUT, text=True)
             elapsed = 0
             while elapsed < duration:
-                step = min(8, duration - elapsed)
+                step = min(12, duration - elapsed)  # cek handshake tiap 12 detik
                 time.sleep(step)
                 elapsed += step
                 cap = _find_capture_file(prefix)
@@ -215,7 +320,7 @@ def _capture_airodump(target: Network, interface: str, duration: int, prefix: st
                     break
             cap_proc.terminate()
             try:
-                cap_out = cap_proc.communicate(timeout=5)[0] or ""
+                cap_out = cap_proc.communicate(timeout=8)[0] or ""
             except Exception:
                 cap_out = ""
             if "requires root" in cap_out or "Operation not permitted" in cap_out:
@@ -236,12 +341,8 @@ def _capture_airodump(target: Network, interface: str, duration: int, prefix: st
                 except Exception:
                     pass
     finally:
-        if switched:
-            if _restore_managed_mode(interface):
-                utils.log(f"Mode {interface} dikembalikan ke managed.", "info", "HANDSHAKE")
-            else:
-                utils.log(f"Gagal mengembalikan {interface} ke mode managed; coba: sudo iw dev {interface} set type managed",
-                          "warn", "HANDSHAKE")
+        # deauth_proc sudah dibersihkan di blok atas; tidak ada cleanup lain.
+        pass
 
     # 3. Verify handshake (airodump menulis prefix-01.cap)
     cap_file = _find_capture_file(prefix)
