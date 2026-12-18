@@ -2,7 +2,7 @@
 
 **Toolkit Keamanan WiFi Tingkat Lanjut & Brutal** — suite lengkap untuk reconnaissance, serangan, dan cracking password WiFi. Seluruh menu, pesan, laporan, halaman portal, dan bantuan CLI sudah berbahasa Indonesia (nama command/flag/JSON key tetap sama).
 
-> 📖 **Dokumentasi lengkap & interaktif:** buka [`index.html`](index.html) di browser (satu file, offline, responsif) — berisi panduan instalasi, navigasi, semua fitur, contoh alur kerja, referensi CLI, dan troubleshooting.
+> 📖 **Dokumentasi lengkap & interaktif:** buka **[https://m4sr.github.io/hackwifi/](https://m4sr.github.io/hackwifi/)** — berisi panduan instalasi, navigasi, semua fitur, contoh alur kerja, referensi CLI, dan troubleshooting. Versi offline satu file juga tersedia di [`index.html`](index.html).
 
 ```
  ██╗  ██╗ █████╗  ██████╗██╗  ██╗    ██╗    ██╗██╗███████╗██╗
