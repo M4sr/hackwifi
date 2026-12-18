@@ -76,7 +76,7 @@ python3 main.py
 - 🎯 **Pilih target manual** — setelah scan, daftar jaringan muncul (panah ↑↓, Enter pilih, Esc batal); target terkuat otomatis terpilih sebagai default
 - 📦 **Proses di dalam box UI** — log live scan/crack/handshake/wordgen/auto, tabel hasil, prompt input, sampai pesan selesai dirender di dalam frame yang sama; layar tidak scroll dan tidak berpindah-pindah
 - 🗂️ **Pilih file capture & wordlist** — daftar file otomatis muncul (terbaru di atas), tinggal panah/angka + Enter, atau ketik path manual di dalam box
-- 🏷️ **Nama file capture = nama WiFi** — hasil tangkapan dinamai `hs_<NamaWiFi>_<waktu>-01.cap` (mis. `hs_SUSENO_...`), spasi/simbol dirapikan otomatis; SSID tersembunyi pakai BSSID
+- 🏷️ **Nama file capture = nama WiFi** — hasil tangkapan dinamai `hs_<NamaWiFi>_<waktu>-01.cap` (mis. `hs_KopiWiFi_...`), spasi/simbol dirapikan otomatis; SSID tersembunyi pakai BSSID
 - 🧹 **Bersihkan Data** — hapus semua capture (+ sidecar airodump) dan/atau laporan lama dengan konfirmasi di dalam box, ada juga CLI `python3 main.py clean --captures --reports --yes`
 - 🎬 **Animasi boot Matrix** + glitch reveal banner ASCII (`dev by M4sr`, tersorot)
 - 🎨 **5 tema hacker** — `matrix`, `cyberpunk`, `ghost`, `blood`, `terminal` (ganti live dari menu → Tema, tersimpan ke config)
@@ -105,9 +105,9 @@ python3 main.py
 Settings & theme persist to `hackwifi_config.json`.
 
 > 🔌 **Dongle WiFi USB (nama interface `wlx...`)?** Tenang — interface dideteksi otomatis.
-> Default `wlan0` yang tidak ada akan diganti adapter wireless asli (mis. `wlx001011002b30`),
+> Default `wlan0` yang tidak ada akan diganti adapter wireless asli (mis. `wlan1`),
 > dan `scan` memakai `nmcli` yang membaca adapter dalam mode managed. Kalau perlu, set manual:
-> `python3 main.py scan --iface wlx001011002b30` atau lewat menu → Settings.
+> `python3 main.py scan --iface wlan1` atau lewat menu → Settings.
 
 ### Command CLI (untuk scripting/otomasi)
 

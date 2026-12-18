@@ -687,7 +687,7 @@ details.cli-cmd summary code{color:var(--accent);background:rgba(57,255,136,.08)
         <div class="card">
           <span class="card-ico">🔌</span>
           <h4>Dongle USB?</h4>
-          <p>Tidak masalah. Interface seperti <code>wlan0</code> yang tidak ada akan otomatis diganti adapter asli, misalnya <code>wlx001011002b30</code>.</p>
+          <p>Tidak masalah. Interface seperti <code>wlan0</code> yang tidak ada akan otomatis diganti adapter asli, misalnya <code>wlan1</code> atau <code>wlx...</code>.</p>
         </div>
         <div class="card">
           <span class="card-ico">🔐</span>
@@ -758,7 +758,7 @@ details.cli-cmd summary code{color:var(--accent);background:rgba(57,255,136,.08)
       </ol>
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>cd /home/m4sr/Coding/hackwifi
+<pre><code>cd hackwifi   # sesuaikan dengan folder tempat proyekmu disimpan
 python3 -m venv venv &amp;&amp; source venv/bin/activate</code></pre>
       </div>
       <ol class="steps" start="2">
@@ -788,7 +788,7 @@ which nmcli airodump-ng aireplay-ng aircrack-ng hashcat reaver wash hcxdumptool 
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code>nmcli device status
 ip link show
-# contoh hasil: wlx001011002b30 (USB dongle), wlan0 (internal)</code></pre>
+# contoh hasil: wlan0 (internal), wlan1 / wlx... (dongle USB)</code></pre>
       </div>
       <ol class="steps" start="5">
         <li><b>Jalankan!</b> Tanpa argumen untuk menu interaktif, atau dengan <code>sudo</code> jika ingin serangan penuh bisa mengeksekusi.</li>
@@ -804,8 +804,8 @@ sudo python3 main.py     # menu interaktif + izin penuh untuk deauth/handshake/W
         <p>Beberapa serangan (deauth, handshake airodump, evil twin) membutuhkan adapter dalam <strong>monitor mode</strong>. HackWiFi mencoba mengurusnya otomatis bila dijalankan dengan root, tetapi bisa juga disiapkan manual:</p>
         <div class="code-block" style="margin-bottom:4px">
           <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>sudo airmon-ng start wlx001011002b30
-# atau: sudo iw dev wlx001011002b30 set type monitor</code></pre>
+<pre><code>sudo airmon-ng start wlan1
+# atau: sudo iw dev wlan1 set type monitor</code></pre>
         </div>
       </div>
 
@@ -845,7 +845,7 @@ sudo python3 main.py     # menu interaktif + izin penuh untuk deauth/handshake/W
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code>python3 main.py                  # buka menu (default)
 python3 main.py menu             # sama, eksplisit
-python3 main.py menu --iface wlx001011002b30</code></pre>
+python3 main.py menu --iface wlan1</code></pre>
       </div>
 
       <h3>Tombol Navigasi</h3>
@@ -948,7 +948,7 @@ python3 main.py menu --iface wlx001011002b30</code></pre>
 python3 main.py scan --duration 15 --sort signal
 
 # Tentukan interface & urutkan berdasarkan kanal
-python3 main.py scan --iface wlx001011002b30 --sort channel
+python3 main.py scan --iface wlan1 --sort channel
 
 # Keluaran JSON (untuk diolah script lain)
 python3 main.py scan --json</code></pre>
@@ -1052,7 +1052,7 @@ sudo python3 main.py attack --ssid "MyWiFi" --deauth-duration 30 --capture-durat
         <table>
           <thead><tr><th>Format</th><th>Contoh</th></tr></thead>
           <tbody>
-            <tr><td><code>hs_&lt;NamaWiFi&gt;_&lt;YYYYMMDD_HHMMSS&gt;-01.cap</code></td><td><code>captures/hs_SUSENO_20261218_081148-01.cap</code></td></tr>
+            <tr><td><code>hs_&lt;NamaWiFi&gt;_&lt;YYYYMMDD_HHMMSS&gt;-01.cap</code></td><td><code>captures/hs_KopiWiFi_20261218_081148-01.cap</code></td></tr>
             <tr><td>Spasi / simbol dirapikan</td><td>SSID <code>My WiFi 2.4G</code> → <code>hs_My_WiFi_2.4G_...-01.cap</code></td></tr>
             <tr><td>Aksen &amp; emoji dinormalisasi</td><td><code>Café ☕ &lt;3</code> → <code>hs_Cafe_3_...-01.cap</code></td></tr>
             <tr><td>SSID tersembunyi / kosong</td><td><code>hs_AABBCCDDEEFF_...-01.cap</code> (pakai BSSID)</td></tr>
@@ -1139,17 +1139,17 @@ sudo python3 main.py handshake --ssid "MyWiFi" --no-deauth --duration 90</code><
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code># Dictionary attack
-python3 main.py crack --file captures/hs_SUSENO_20261218_081148-01.cap \
-  --ssid "SUSENO" --wordlist captures/wordlist_SUSENO.txt
+python3 main.py crack --file captures/hs_KopiWiFi_20261218_081148-01.cap \
+  --ssid "KopiWiFi" --wordlist captures/wordlist_KopiWiFi.txt
 
 # Brute-force panjang 8-12
-python3 main.py crack --file captures/hs_SUSENO_....cap --mode brute --min-length 8 --max-length 12
+python3 main.py crack --file captures/hs_KopiWiFi_....cap --mode brute --min-length 8 --max-length 12
 
 # Mask: 8 huruf kecil
-python3 main.py crack --file captures/hs_SUSENO_....cap --mode mask --mask "?l?l?l?l?l?l?l?l"
+python3 main.py crack --file captures/hs_KopiWiFi_....cap --mode mask --mask "?l?l?l?l?l?l?l?l"
 
 # Paksa backend tertentu
-python3 main.py crack --file captures/hs_SUSENO_....cap --wordlist wordlists/sample.txt --backend aircrack</code></pre>
+python3 main.py crack --file captures/hs_KopiWiFi_....cap --wordlist wordlists/sample.txt --backend aircrack</code></pre>
       </div>
 
       <div class="callout tip">
@@ -1331,7 +1331,7 @@ python3 main.py portal --theme airport --port 8080 --output portal_captures</cod
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code># Dashboard live (q / Esc / Ctrl+C untuk berhenti, r untuk rescan)
-python3 main.py dashboard --iface wlx001011002b30
+python3 main.py dashboard --iface wlan1
 
 # Batasi durasi & atur interval refresh
 python3 main.py dashboard --duration 60 --refresh 1.0
@@ -1443,7 +1443,7 @@ python3 main.py wordgen --show-sample</code></pre>
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code># Mode auto penuh (butuh sudo untuk deauth & handshake)
-sudo python3 main.py auto --iface wlx001011002b30
+sudo python3 main.py auto --iface wlan1
 
 # Pakai wordlist sendiri & lewati generator
 sudo python3 main.py auto --wordlist wordlists/sample.txt --no-wordgen
@@ -1601,7 +1601,7 @@ sudo python3 main.py clean --captures --yes</code></pre>
       <div class="code-block">
         <div class="code-head"><span class="code-lang">json</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code>{
-  "interface": "wlx001011002b30",
+  "interface": "wlan1",
   "scan_duration": 10,
   "deauth_duration": 30,
   "capture_duration": 60,
@@ -1687,23 +1687,23 @@ python3 main.py dashboard --snapshot &gt; dashboard.txt</code></pre>
       </ol>
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>sudo python3 main.py handshake --ssid "SUSENO" --duration 60 --output captures
-# contoh hasil: captures/hs_SUSENO_20261218_081148-01.cap</code></pre>
+<pre><code>sudo python3 main.py handshake --ssid "KopiWiFi" --duration 60 --output captures
+# contoh hasil: captures/hs_KopiWiFi_20261218_081148-01.cap</code></pre>
       </div>
       <ol class="steps" start="2">
         <li><b>Buat wordlist dari SSID</b> (tanpa root).</li>
       </ol>
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>python3 main.py wordgen --ssid "SUSENO" --extra suseno wifi --output captures/wordlist_SUSENO.txt</code></pre>
+<pre><code>python3 main.py wordgen --ssid "KopiWiFi" --extra kopi wifi --output captures/wordlist_KopiWiFi.txt</code></pre>
       </div>
       <ol class="steps" start="3">
         <li><b>Crack capture</b> (tanpa root).</li>
       </ol>
       <div class="code-block">
         <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>python3 main.py crack --file captures/hs_SUSENO_20261218_081148-01.cap \
-  --ssid "SUSENO" --wordlist captures/wordlist_SUSENO.txt</code></pre>
+<pre><code>python3 main.py crack --file captures/hs_KopiWiFi_20261218_081148-01.cap \
+  --ssid "KopiWiFi" --wordlist captures/wordlist_KopiWiFi.txt</code></pre>
       </div>
       <p class="small muted">Versi menu: <strong>3 · Tangkap Handshake</strong> → <strong>8 · Generator Wordlist</strong> → <strong>4 · Crack Password</strong>. Semua pemilih file/target sudah tersedia di layar.</p>
 
@@ -1769,7 +1769,7 @@ python3 main.py clean --captures --reports --yes</code></pre>
           </table></div>
           <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
 <pre><code>python3 main.py
-python3 main.py menu --iface wlx001011002b30</code></pre></div>
+python3 main.py menu --iface wlan1</code></pre></div>
         </div>
       </details>
 
@@ -1852,10 +1852,10 @@ sudo python3 main.py handshake --ssid "MyWiFi" --no-deauth --duration 90</code><
             </tbody>
           </table></div>
           <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>python3 main.py crack --file captures/hs_SUSENO_....cap --ssid "SUSENO" --wordlist captures/wordlist_SUSENO.txt
-python3 main.py crack --file captures/hs_SUSENO_....cap --mode brute --min-length 8 --max-length 12
-python3 main.py crack --file captures/hs_SUSENO_....cap --mode mask --mask "?l?l?l?l?l?l?l?l"
-python3 main.py crack --file captures/hs_SUSENO_....cap --mode rule --wordlist wordlists/sample.txt</code></pre></div>
+<pre><code>python3 main.py crack --file captures/hs_KopiWiFi_....cap --ssid "KopiWiFi" --wordlist captures/wordlist_KopiWiFi.txt
+python3 main.py crack --file captures/hs_KopiWiFi_....cap --mode brute --min-length 8 --max-length 12
+python3 main.py crack --file captures/hs_KopiWiFi_....cap --mode mask --mask "?l?l?l?l?l?l?l?l"
+python3 main.py crack --file captures/hs_KopiWiFi_....cap --mode rule --wordlist wordlists/sample.txt</code></pre></div>
         </div>
       </details>
 
@@ -1918,7 +1918,7 @@ sudo python3 main.py wps --ssid "MyWiFi" --pixie</code></pre></div>
             </tbody>
           </table></div>
           <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>sudo python3 main.py auto --iface wlx001011002b30
+<pre><code>sudo python3 main.py auto --iface wlan1
 sudo python3 main.py auto --wordlist wordlists/sample.txt --no-wordgen
 sudo python3 main.py auto --evil-twin --portal --portal-theme cafe --portal-port 8080 --dashboard</code></pre></div>
         </div>
@@ -1977,7 +1977,7 @@ sudo python3 main.py portal --ssid "Hotel_Guest" --theme hotel --port 80 --durat
             </tbody>
           </table></div>
           <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>python3 main.py dashboard --iface wlx001011002b30
+<pre><code>python3 main.py dashboard --iface wlan1
 python3 main.py dashboard --duration 60 --refresh 1.0
 python3 main.py dashboard --snapshot</code></pre></div>
         </div>
@@ -2099,9 +2099,9 @@ python3 main.py wordgen --ssid "MyNetwork" --bssid "AA:BB:CC:DD:EE:FF" --output 
       <details class="faq" open>
         <summary>Kenapa interface saya jadi <code>wlx...</code> dan bukan <code>wlan0</code>?</summary>
         <div class="det-body">
-          <p>HackWiFi otomatis memeriksa apakah interface di konfigurasi ada. Jika <code>wlan0</code> tidak ditemukan, ia memilih adapter wireless nyata yang terpasang — dongle USB biasanya diberi nama <code>wlx&lt;MAC&gt;</code> (mis. <code>wlx001011002b30</code>) oleh sistem. Nilai baru langsung disimpan ke <code>hackwifi_config.json</code>. Anda juga bisa menentukannya manual:</p>
+          <p>HackWiFi otomatis memeriksa apakah interface di konfigurasi ada. Jika <code>wlan0</code> tidak ditemukan, ia memilih adapter wireless nyata yang terpasang — dongle USB biasanya diberi nama <code>wlx&lt;MAC&gt;</code> (mis. <code>wlx001122334455</code>) oleh sistem. Nilai baru langsung disimpan ke <code>hackwifi_config.json</code>. Anda juga bisa menentukannya manual:</p>
           <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
-<pre><code>python3 main.py menu --iface wlx001011002b30
+<pre><code>python3 main.py menu --iface wlan1
 # atau ubah "interface" di hackwifi_config.json / menu Pengaturan</code></pre></div>
         </div>
       </details>
@@ -2172,7 +2172,7 @@ python3 main.py wordgen --ssid "MyNetwork" --bssid "AA:BB:CC:DD:EE:FF" --output 
       <details class="faq">
         <summary>Bisakah nama file capture diubah jadi nama WiFi?</summary>
         <div class="det-body">
-          <p>Sudah otomatis! File capture dinamai <code>hs_&lt;NamaWiFi&gt;_&lt;timestamp&gt;-01.cap</code>, misalnya <code>hs_SUSENO_20261218_081148-01.cap</code>. Spasi dan simbol diubah menjadi garis bawah, aksen/emoji dinormalisasi. SSID tersembunyi atau kosong memakai BSSID sebagai fallback. File lama yang dibuat sebelum perubahan tetap memakai nama BSSID-nya.</p>
+          <p>Sudah otomatis! File capture dinamai <code>hs_&lt;NamaWiFi&gt;_&lt;timestamp&gt;-01.cap</code>, misalnya <code>hs_KopiWiFi_20261218_081148-01.cap</code>. Spasi dan simbol diubah menjadi garis bawah, aksen/emoji dinormalisasi. SSID tersembunyi atau kosong memakai BSSID sebagai fallback. File lama yang dibuat sebelum perubahan tetap memakai nama BSSID-nya.</p>
         </div>
       </details>
 
@@ -2258,9 +2258,9 @@ sudo chown -R "$USER":"$USER" captures reports</code></pre></div>
         <table>
           <thead><tr><th>Istilah</th><th>Arti singkat</th></tr></thead>
           <tbody>
-            <tr><td>SSID</td><td>Nama WiFi yang terlihat saat mencari jaringan (mis. <code>SUSENO</code>).</td></tr>
+            <tr><td>SSID</td><td>Nama WiFi yang terlihat saat mencari jaringan (mis. <code>KopiWiFi</code>).</td></tr>
             <tr><td>BSSID</td><td>Alamat MAC unik milik access point / router untuk sebuah SSID.</td></tr>
-            <tr><td>Interface</td><td>Nama perangkat jaringan di Linux, mis. <code>wlan0</code> atau <code>wlx001011002b30</code>.</td></tr>
+            <tr><td>Interface</td><td>Nama perangkat jaringan di Linux, mis. <code>wlan0</code> atau <code>wlan1</code>.</td></tr>
             <tr><td>Monitor mode</td><td>Mode adapter WiFi untuk mendengarkan semua paket udara (bukan hanya yang ditujukan ke kita). Dibutuhkan banyak serangan.</td></tr>
             <tr><td>Deauth</td><td>Paket “putuskan koneksi” palsu yang membuat klien terputus dari WiFi lalu mencoba terhubung ulang.</td></tr>
             <tr><td>Handshake WPA 4-way</td><td>Proses tukar-menukar kunci saat klien login ke WPA/WPA2. Capture-nya bisa diuji tebak password-nya secara offline.</td></tr>
