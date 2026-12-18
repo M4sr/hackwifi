@@ -164,6 +164,7 @@ RESULT_LABELS = {
     "sample": "contoh", "handshake_captured": "handshake_didapat",
     "capture_file": "file_capture", "channel": "kanal", "deauth_used": "pakai_deauth",
     "hop_channels": "hopping_kanal", "ap_beacons_seen": "beacon_ap",
+    "passive_beacons_seen": "beacon_fase_pasif",
     "eapol_messages": "pesan_eapol", "log": "log", "aps": "access_point",
     "duration": "durasi", "config": "konfigurasi", "elapsed": "waktu",
     "total_captured": "total_didapat", "json_file": "file_json",
