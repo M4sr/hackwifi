@@ -163,6 +163,7 @@ RESULT_LABELS = {
     "pixie_dust": "pixie_dust", "pin": "pin", "word_count": "jumlah_kata",
     "sample": "contoh", "handshake_captured": "handshake_didapat",
     "capture_file": "file_capture", "channel": "kanal", "deauth_used": "pakai_deauth",
+    "hop_channels": "hopping_kanal", "ap_beacons_seen": "beacon_ap",
     "eapol_messages": "pesan_eapol", "log": "log", "aps": "access_point",
     "duration": "durasi", "config": "konfigurasi", "elapsed": "waktu",
     "total_captured": "total_didapat", "json_file": "file_json",
@@ -584,7 +585,7 @@ def handler_handshake(cfg):
         return
     utils.ensure_dir(cfg.output_dir)
     _do_process(console, "🤝 Tangkap Handshake",
-                f"{target.ssid} ({target.bssid}) · kanal {target.channel} · {cfg.capture_duration}s",
+                f"{target.ssid} ({target.bssid}) · kanal {target.channel} · {cfg.capture_duration}s · brutal s/d 3 ronde",
                 lambda: handshake.capture_handshake(target, cfg.interface,
                                                     cfg.capture_duration, cfg.output_dir),
                 "Tangkapan Handshake")

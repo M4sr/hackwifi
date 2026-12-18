@@ -123,7 +123,12 @@ python3 main.py deauth --ssid "MyWiFi" --iface wlan0 --duration 30 --rate 32
 
 ### Capture handshake
 ```bash
-python3 main.py handshake --ssid "MyWiFi" --iface wlan0 --duration 60 --output captures
+# Mode brutal (default): s/d 3 ronde — ronde 1 kanal terkunci, ronde 2+ hopping semua kanal,
+# deauth terus-menerus, berhenti awal begitu handshake tertangkap
+sudo python3 main.py handshake --ssid "MyWiFi" --iface wlan0 --duration 60 --output captures
+
+# Capture 1 ronde saja (tanpa retry/hopping)
+sudo python3 main.py handshake --ssid "MyWiFi" --no-brutal
 ```
 
 ### Crack password

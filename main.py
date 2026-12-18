@@ -77,6 +77,8 @@ def build_parser():
     h.add_argument("--duration", type=int, default=60, help="Durasi capture dalam detik")
     h.add_argument("--output", default="captures", help="Direktori output")
     h.add_argument("--no-deauth", action="store_true", help="Nonaktifkan serangan deauth")
+    h.add_argument("--no-brutal", action="store_true",
+                   help="Capture 1 ronde saja (default: brutal — s/d 3 ronde dengan fallback hopping kanal)")
 
     # --- crack ---
     c = sub.add_parser("crack", help="Crack password WPA dari file capture")
@@ -235,7 +237,7 @@ def cmd_handshake(args):
         return
     result = handshake.capture_handshake(
         target, args.iface, args.duration, args.output,
-        deauth=not args.no_deauth
+        deauth=not args.no_deauth, brutal=not args.no_brutal
     )
     utils.log(f"Hasil tangkapan handshake: {result}", "ok" if result.get("handshake_captured") else "warn", "HANDSHAKE")
 

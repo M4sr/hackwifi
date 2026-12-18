@@ -1046,6 +1046,17 @@ sudo python3 main.py attack --ssid "MyWiFi" --deauth-duration 30 --capture-durat
         <li>Gunakan file <code>.cap</code> itu di menu <a href="#crack">4 · Crack Password</a>.</li>
       </ol>
 
+      <h3>Mode Brutal (default)</h3>
+      <p>Capture tidak hanya dijalankan sekali. HackWiFi mencoba sampai <strong>3 ronde</strong> sampai handshake <em>didapat</em>:</p>
+      <ul>
+        <li><strong>Ronde 1</strong> — airodump-ng terkunci di kanal hasil scan.</li>
+        <li><strong>Ronde 2+</strong> — airodump-ng <em>hopping</em> semua kanal, caso kanal hasil scan salah atau AP di luar jangkauan adapter.</li>
+        <li>Deauth ditembakkan <strong>terus-menerus</strong> sepanjang capture untuk memaksa klien re-auth.</li>
+        <li>Capture <strong>berhenti lebih awal</strong> begitu handshake terdeteksi di file — tidak perlu menunggu durasi penuh.</li>
+        <li>Setiap ronde punya file capture sendiri, dan layar hasil menampilkan jumlah percobaan, status hopping kanal, serta berapa beacon AP yang terdengar.</li>
+      </ul>
+      <p class="small muted">Mau 1 ronde saja? CLI: tambah <code>--no-brutal</code>.</p>
+
       <h3>Nama &amp; Lokasi File</h3>
       <p>Nama file memakai <strong>nama WiFi (SSID)</strong>, bukan lagi BSSID, supaya mudah dikenali:</p>
       <div class="table-wrap">
@@ -1079,6 +1090,7 @@ sudo python3 main.py handshake --ssid "MyWiFi" --no-deauth --duration 90</code><
           <li>Pastikan ada klien yang terhubung atau akan reconnect — deauth memaksa klien melakukan handshake ulang.</li>
           <li>Perpanjang <code>--duration</code> (mis. 90–120 detik) bila belum tertangkap.</li>
           <li>Cek cepat file capture: <code>aircrack-ng captures/hs_Nama_....cap</code> — kalau tertulis <code>1 handshake</code>, siap di-crack.</li>
+          <li>Kalau layar hasil menunjukkan <strong>Beacon Ap: 0</strong>, AP-nya tidak terdengar sama sekali — biasanya kanal hasil scan salah. Mode brutal otomatis mencoba lagi dengan <em>channel hopping</em>.</li>
           <li>Root diperlukan untuk monitor mode &amp; injeksi; tanpa itu proses akan berhenti dengan pesan jelas.</li>
         </ul>
       </div>
@@ -1825,6 +1837,7 @@ sudo python3 main.py deauth --bssid AA:BB:CC:DD:EE:FF --clients 11:22:33:44:55:6
               <tr><td><code>--duration</code></td><td><code>60</code></td><td>Durasi capture (detik).</td></tr>
               <tr><td><code>--output</code></td><td><code>captures</code></td><td>Folder output file capture.</td></tr>
               <tr><td><code>--no-deauth</code></td><td>off</td><td>Matikan serangan deauth (hanya mendengarkan).</td></tr>
+              <tr><td><code>--no-brutal</code></td><td>off</td><td>Capture 1 ronde saja. Default <strong>brutal</strong>: s/d 3 ronde — ronde 1 terkunci kanal scan, ronde 2+ hopping semua kanal, berhenti awal begitu handshake tertangkap.</td></tr>
             </tbody>
           </table></div>
           <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
