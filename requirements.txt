@@ -1,0 +1,24 @@
+# HackWiFi Toolkit - Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Core (optional but recommended for raw packet injection)
+scapy>=2.5.0
+
+# Beautiful CLI output (already installed on most systems)
+rich>=13.0.0
+
+# Captive portal phishing (portal.py)
+flask>=3.0.0
+
+# Note: For full functionality, also install system packages:
+#   - aircrack-ng suite (aircrack-ng, airolib-ng, airbase-ng)
+#   - reaver / wash (WPS attacks)
+#   - hashcat (GPU cracking)
+#   - hcxdumptool / hcxtools (PMKID)
+#   - mdk4 (beacon/auth attacks)
+#
+# Debian/Ubuntu:
+#   sudo apt install aircrack-ng reaver hashcat hcxdumptool hcxtools mdk4
+#
+# Also enable monitor mode:
+#   sudo airmon-ng start wlan0

@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Dokumentasi lengkap HackWiFi v3.0 — cara instalasi, navigasi menu, scan, serangan, handshake, crack, WPS, portal, dashboard, wordgen, mode auto, laporan, dan pembersihan data.">
+<meta name="theme-color" content="#050a08">
+<title>HackWiFi v3.0 — Dokumentasi Lengkap</title>
+<style>
+/* ============================================================
+   HackWiFi Docs — single-file, offline, responsive
+   dev by M4sr
+   ============================================================ */
+:root{
+  --bg:#050a08;
+  --bg-2:#07110d;
+  --panel:#0a1510;
+  --panel-2:#0e1c15;
+  --border:#1a3427;
+  --border-soft:#13261c;
+  --text:#d7ecdf;
+  --muted:#8baf9c;
+  --dim:#5f8070;
+  --accent:#39ff88;
+  --accent-2:#22d3ee;
+  --accent-3:#facc15;
+  --warn:#fbbf24;
+  --danger:#fb7185;
+  --violet:#c084fc;
+  --radius:14px;
+  --radius-sm:9px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --topbar-h:60px;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--text);
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(57,255,136,.10), transparent 60%),
+    radial-gradient(700px 450px at -10% 20%, rgba(34,211,238,.07), transparent 55%),
+    var(--bg);
+  line-height:1.65;
+  font-size:16px;
+  overflow-x:hidden;
+}
+body.nav-open{overflow:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(57,255,136,.3);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+img,svg{max-width:100%}
+
+.skip-link{
+  position:fixed;left:-999px;top:8px;z-index:999;
+  background:var(--accent);color:#03130a;padding:8px 14px;border-radius:8px;font-weight:700;
+}
+.skip-link:focus{left:8px}
+
+/* ---------- Progress bar ---------- */
+.progress{
+  position:fixed;top:0;left:0;height:3px;width:0;z-index:120;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  box-shadow:0 0 12px rgba(57,255,136,.6);
+  transition:width .08s linear;
+}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--topbar-h);z-index:100;
+  display:flex;align-items:center;gap:12px;
+  padding:0 18px;
+  background:rgba(5,10,8,.88);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.menu-btn{
+  display:none;align-items:center;justify-content:center;
+  width:38px;height:38px;flex:0 0 auto;
+  background:var(--panel-2);color:var(--accent);
+  border:1px solid var(--border);border-radius:10px;
+  font-size:18px;cursor:pointer;
+}
+.brand{
+  display:flex;align-items:center;gap:8px;flex:0 0 auto;
+  color:var(--text);font-family:var(--mono);font-weight:800;letter-spacing:.3px;
+  font-size:15px;text-decoration:none;white-space:nowrap;
+}
+.brand:hover{text-decoration:none}
+.brand-mark{color:var(--accent);font-size:19px;filter:drop-shadow(0 0 6px rgba(57,255,136,.7))}
+.brand-sub{
+  color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.6px;
+  border:1px solid var(--border);border-radius:999px;padding:1px 7px;
+}
+.dev-badge{
+  margin-left:auto;
+  font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.4px;
+  color:#04130a;background:linear-gradient(135deg,var(--accent),#7dffb0);
+  padding:4px 10px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 0 16px rgba(57,255,136,.3);
+}
+.top-actions{display:flex;align-items:center;gap:6px;margin-left:6px}
+.top-link{
+  color:var(--muted);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;
+  border:1px solid transparent;white-space:nowrap;
+}
+.top-link:hover{color:var(--accent);background:rgba(57,255,136,.06);border-color:var(--border);text-decoration:none}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);padding-top:var(--topbar-h)}
+.sidebar{
+  position:sticky;top:var(--topbar-h);
+  height:calc(100vh - var(--topbar-h));
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:16px 12px 24px;
+  background:rgba(7,17,13,.6);
+  border-right:1px solid var(--border);
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.sidebar::-webkit-scrollbar{width:7px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+.search-wrap{position:sticky;top:0;z-index:2;padding:2px 4px 10px;background:linear-gradient(rgba(7,17,13,.98) 75%,transparent)}
+.search-wrap input{
+  width:100%;padding:9px 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);font-size:13.5px;font-family:var(--sans);
+  outline:none;transition:border-color .15s, box-shadow .15s;
+}
+.search-wrap input::placeholder{color:var(--dim)}
+.search-wrap input:focus{border-color:rgba(57,255,136,.55);box-shadow:0 0 0 3px rgba(57,255,136,.09)}
+.nav-group{margin-bottom:14px}
+.nav-group.hidden{display:none}
+.nav-title{
+  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--dim);padding:6px 10px 5px;
+}
+.nav-link{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:8px;color:var(--muted);
+  font-size:13.6px;line-height:1.35;border-left:2px solid transparent;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.nav-link:hover{color:var(--text);background:rgba(57,255,136,.05);text-decoration:none}
+.nav-link.active{color:var(--accent);background:rgba(57,255,136,.09);border-left-color:var(--accent);font-weight:600}
+.nav-link .n-num{font-family:var(--mono);font-size:11px;color:var(--dim);flex:0 0 auto;min-width:16px}
+.nav-link.active .n-num{color:var(--accent)}
+.nav-link.hidden{display:none}
+.nav-empty{display:none;padding:14px 10px;color:var(--dim);font-size:13px}
+.nav-empty.show{display:block}
+.sidebar-foot{
+  margin:18px 6px 0;padding:12px;
+  border:1px dashed var(--border);border-radius:10px;
+  color:var(--dim);font-size:12px;line-height:1.55;
+}
+.sidebar-foot code{font-size:11.5px}
+
+.overlay{
+  position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+
+/* ---------- Main content ---------- */
+.content{
+  min-width:0;width:100%;max-width:1040px;
+  padding:30px clamp(18px,4vw,48px) 90px;
+  margin:0 auto;
+}
+section{scroll-margin-top:calc(var(--topbar-h) + 18px)}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  border:1px solid var(--border);border-radius:20px;
+  padding:clamp(22px,4vw,40px);
+  background:
+    radial-gradient(600px 280px at 100% 0%, rgba(57,255,136,.11), transparent 65%),
+    radial-gradient(500px 260px at 0% 100%, rgba(34,211,238,.08), transparent 60%),
+    linear-gradient(160deg,var(--panel-2),var(--panel));
+  box-shadow:var(--shadow);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(57,255,136,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,136,.05) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 30% 20%,#000 10%,transparent 75%);
+  -webkit-mask-image:radial-gradient(circle at 30% 20%,#000 10%,transparent 75%);
+}
+.hero > *{position:relative}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.hero h1{
+  margin:0 0 12px;font-family:var(--mono);
+  font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.5px;
+  color:#fff;
+}
+.hero h1 .hl{color:var(--accent);text-shadow:0 0 26px rgba(57,255,136,.35);display:block;font-size:.52em;letter-spacing:.5px;margin-top:6px}
+.hero h1 .cursor{
+  display:inline-block;width:.5em;height:.95em;background:var(--accent);
+  vertical-align:-.08em;margin-left:4px;animation:blink 1.1s steps(2,start) infinite;
+}
+@keyframes blink{to{visibility:hidden}}
+.hero-lead{color:var(--muted);font-size:clamp(.98rem,1.6vw,1.08rem);max-width:62ch;margin:0 0 20px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 18px;border-radius:10px;font-weight:700;font-size:14.5px;
+  border:1px solid var(--border);color:var(--text);background:var(--panel);
+  transition:transform .12s,box-shadow .12s,border-color .12s,background .12s;
+  cursor:pointer;font-family:var(--sans);
+}
+.btn:hover{text-decoration:none;transform:translateY(-1px);border-color:rgba(57,255,136,.4)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#76ffad);color:#04130a;border-color:transparent;box-shadow:0 8px 26px rgba(57,255,136,.22)}
+.btn-primary:hover{box-shadow:0 12px 32px rgba(57,255,136,.32)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:18px;align-items:stretch}
+.term-window{
+  border:1px solid var(--border);border-radius:12px;background:#040906;overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.4);min-width:0;
+}
+.term-bar{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;
+  background:var(--panel-2);border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+}
+.term-dot{width:9px;height:9px;border-radius:50%;background:#2a4034;flex:0 0 auto}
+.term-dot.r{background:#fb7185}.term-dot.y{background:#fbbf24}.term-dot.g{background:#39ff88}
+.term-bar span{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term-window pre{
+  margin:0;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:11.8px;line-height:1.6;color:#b7d9c5;
+  white-space:pre;
+}
+.term-window .g{color:var(--accent)}
+.term-window .c{color:var(--accent-2)}
+.term-window .y{color:var(--accent-3)}
+.term-window .m{color:var(--dim)}
+.term-window .dev{background:var(--accent);color:#04130a;font-weight:800;padding:0 2px;margin:0 -2px;border-radius:3px}
+.hero-facts{display:flex;flex-direction:column;gap:10px;min-width:0}
+.fact{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 14px;border:1px solid var(--border-soft);border-radius:12px;
+  background:rgba(10,21,16,.72);
+}
+.fact-ico{font-size:19px;line-height:1.2;flex:0 0 auto}
+.fact b{display:block;font-size:13.5px;color:var(--text);margin-bottom:2px}
+.fact small{color:var(--muted);font-size:12.4px;line-height:1.45;display:block}
+
+/* ---------- Sections ---------- */
+.doc-section{
+  margin-top:54px;padding-top:8px;
+  border-top:1px solid var(--border-soft);
+}
+.section-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.sec-ico{
+  flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;
+  border-radius:12px;border:1px solid var(--border);
+  background:linear-gradient(145deg,var(--panel-2),var(--panel));
+  font-size:21px;box-shadow:inset 0 0 18px rgba(57,255,136,.05);
+}
+.eyebrow{
+  margin:0 0 3px;font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);
+}
+h2{margin:0;font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.22;color:#fff;letter-spacing:-.2px}
+h3{margin:28px 0 10px;font-size:1.12rem;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3::before{content:"▸";color:var(--accent);font-family:var(--mono);font-size:.9em}
+h4{margin:18px 0 8px;font-size:.98rem;color:var(--text)}
+p{margin:0 0 12px}
+.lead{color:var(--muted);margin:0;max-width:72ch;font-size:15px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+strong{color:#f0fff6}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:4px 0}
+li::marker{color:var(--accent)}
+code{
+  font-family:var(--mono);font-size:.86em;
+  background:rgba(57,255,136,.075);border:1px solid var(--border-soft);
+  padding:1px 6px;border-radius:6px;color:#c9f7dc;
+  word-break:break-word;
+}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+
+/* ---------- Pills ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:999px;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.2px;
+  border:1px solid var(--border);color:var(--muted);background:rgba(10,21,16,.7);
+  white-space:nowrap;
+}
+.pill-ok{color:#7dffb0;border-color:rgba(57,255,136,.35);background:rgba(57,255,136,.08)}
+.pill-root{color:#fcd34d;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.pill-info{color:#7de8f7;border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08)}
+.pill-danger{color:#fda4af;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+.pill-glow{color:#04130a;background:linear-gradient(135deg,var(--accent),#7dffb0);border-color:transparent;box-shadow:0 0 18px rgba(57,255,136,.25)}
+
+/* ---------- Steps ---------- */
+.steps{counter-reset:step;list-style:none;padding:0;margin:12px 0 16px}
+.steps li{
+  counter-increment:step;position:relative;padding-left:42px;margin:0 0 12px;min-height:28px;
+}
+.steps li::before{
+  content:counter(step);
+  position:absolute;left:0;top:0;width:28px;height:28px;
+  display:grid;place-items:center;border-radius:9px;
+  font-family:var(--mono);font-size:12.5px;font-weight:800;
+  color:var(--accent);background:rgba(57,255,136,.09);border:1px solid rgba(57,255,136,.32);
+}
+.steps li b{color:#fff}
+.steps li > ul{padding-left:18px;margin-top:4px}
+
+/* ---------- Cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:14px 0 18px}
+.card{
+  border:1px solid var(--border-soft);border-radius:12px;padding:14px 16px;
+  background:linear-gradient(160deg,rgba(14,28,21,.85),rgba(10,21,16,.85));
+  transition:border-color .15s,transform .15s;
+}
+.card:hover{border-color:rgba(57,255,136,.3);transform:translateY(-1px)}
+.card-ico{font-size:20px;margin-bottom:6px;display:block}
+.card h4{margin:0 0 4px;font-size:14.5px;color:#fff}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.card a{font-weight:600}
+
+/* ---------- Callouts ---------- */
+.callout{
+  border:1px solid var(--border-soft);border-left:3px solid var(--accent-2);
+  border-radius:10px;padding:12px 15px;margin:14px 0;
+  background:rgba(34,211,238,.055);
+  font-size:14px;
+}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout .ct{font-weight:700;color:#e8fff2;display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.callout.warn{border-left-color:var(--warn);background:rgba(251,191,36,.06)}
+.callout.danger{border-left-color:var(--danger);background:rgba(251,113,133,.07)}
+.callout.tip{border-left-color:var(--accent);background:rgba(57,255,136,.055)}
+.callout.danger .ct{color:#fecdd3}
+.callout.warn .ct{color:#fde68a}
+.callout.tip .ct{color:#a7ffca}
+
+/* ---------- Tables ---------- */
+.table-wrap{
+  overflow-x:auto;margin:12px 0 18px;
+  border:1px solid var(--border-soft);border-radius:12px;
+  background:rgba(8,17,13,.65);-webkit-overflow-scrolling:touch;
+}
+table{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
+thead th{
+  text-align:left;padding:10px 14px;
+  font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--accent);background:rgba(57,255,136,.055);
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{padding:9px 14px;border-top:1px solid var(--border-soft);vertical-align:top;color:var(--muted)}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:rgba(57,255,136,.025)}
+tbody td:first-child{color:var(--text);font-weight:600}
+tbody td code{white-space:nowrap;font-weight:500}
+td .pill{font-size:10.5px;padding:2px 8px}
+table.compact tbody td{padding:7px 12px}
+table.compact{min-width:0;font-size:13.2px}
+
+/* ---------- Code blocks ---------- */
+.code-block{
+  margin:12px 0 18px;border:1px solid var(--border);border-radius:12px;
+  background:#060d0a;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 12px;background:rgba(14,28,21,.75);border-bottom:1px solid var(--border-soft);
+}
+.code-lang{
+  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--dim);
+}
+.copy-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--muted);background:transparent;border:1px solid var(--border);
+  border-radius:7px;padding:3px 9px;cursor:pointer;transition:all .12s;
+}
+.copy-btn:hover{color:var(--accent);border-color:rgba(57,255,136,.4);background:rgba(57,255,136,.06)}
+.copy-btn.copied{color:#04130a;background:var(--accent);border-color:transparent}
+.code-block pre{
+  margin:0;padding:13px 15px;overflow-x:auto;
+  font-family:var(--mono);font-size:13.2px;line-height:1.62;
+  color:#cfe9da;tab-size:2;
+}
+.code-block pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit;white-space:pre;word-break:normal}
+.tok-com{color:#5f8070;font-style:italic}
+.tok-str{color:#7de8f7}
+.tok-flag{color:#fcd34d}
+.tok-cmd{color:#39ff88;font-weight:700}
+.code-block.term pre{color:#a9c9b7}
+.code-block.term .tok-ok{color:#39ff88}
+.code-block.term .tok-warn{color:#fbbf24}
+
+/* ---------- kbd ---------- */
+kbd{
+  display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:700;
+  padding:2px 7px;border-radius:6px;color:#eafff2;
+  background:linear-gradient(180deg,#162a20,#0c1913);
+  border:1px solid #264737;border-bottom-width:2px;
+  white-space:nowrap;line-height:1.4;
+}
+
+/* ---------- Details / Accordion ---------- */
+details{
+  border:1px solid var(--border-soft);border-radius:11px;
+  background:rgba(9,19,14,.7);margin:9px 0;overflow:hidden;
+  transition:border-color .15s;
+}
+details[open]{border-color:rgba(57,255,136,.24)}
+summary{
+  cursor:pointer;list-style:none;padding:11px 15px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-weight:600;color:var(--text);font-size:14.2px;
+  user-select:none;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{
+  content:"▸";color:var(--accent);font-family:var(--mono);
+  transition:transform .15s;display:inline-block;flex:0 0 auto;
+}
+details[open] > summary::before{transform:rotate(90deg)}
+summary:hover{background:rgba(57,255,136,.035)}
+summary .sum-desc{color:var(--muted);font-weight:400;font-size:13px;margin-left:auto}
+summary code{font-size:.9em}
+.det-body{padding:4px 15px 15px;border-top:1px solid var(--border-soft)}
+.det-body > :first-child{margin-top:12px}
+.det-body > :last-child{margin-bottom:2px}
+details.cli-cmd summary code{color:var(--accent);background:rgba(57,255,136,.08);font-size:13.5px;padding:2px 8px}
+.faq summary{font-size:14.5px}
+.faq .det-body{color:var(--muted);font-size:14px}
+
+/* ---------- Steps flow diagram ---------- */
+.flow{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin:12px 0 18px;padding:14px;
+  border:1px dashed var(--border);border-radius:12px;background:rgba(8,17,13,.55);
+}
+.flow .node{
+  font-family:var(--mono);font-size:12px;font-weight:700;
+  padding:5px 10px;border-radius:8px;
+  border:1px solid var(--border);background:var(--panel-2);color:var(--text);
+}
+.flow .node.hot{color:#04130a;background:var(--accent);border-color:transparent}
+.flow .arrow{color:var(--dim);font-family:var(--mono);font-size:13px}
+
+/* ---------- Footer ---------- */
+.footer{
+  margin-top:60px;padding-top:26px;border-top:1px solid var(--border);
+  text-align:center;color:var(--dim);font-size:13px;
+}
+.footer .f-brand{font-family:var(--mono);font-weight:800;color:var(--muted);margin-bottom:4px}
+.footer .f-brand span{color:var(--accent)}
+
+/* ---------- Floating top button ---------- */
+.to-top{
+  position:fixed;right:18px;bottom:18px;z-index:80;
+  width:42px;height:42px;border-radius:12px;
+  border:1px solid var(--border);background:rgba(14,28,21,.92);color:var(--accent);
+  font-size:18px;cursor:pointer;display:grid;place-items:center;
+  opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .2s,transform .2s,border-color .2s;
+  backdrop-filter:blur(8px);
+}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{border-color:rgba(57,255,136,.45)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-facts{flex-direction:row;flex-wrap:wrap}
+  .hero-facts .fact{flex:1 1 200px}
+}
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .menu-btn{display:inline-flex}
+  .sidebar{
+    position:fixed;top:var(--topbar-h);left:0;bottom:0;
+    width:min(310px,86vw);height:calc(100vh - var(--topbar-h));
+    z-index:95;transform:translateX(-105%);transition:transform .22s ease;
+    background:#07110d;box-shadow:18px 0 40px rgba(0,0,0,.5);
+  }
+  .sidebar.open{transform:translateX(0)}
+  .top-link{display:none}
+  .content{padding-top:24px}
+  .dev-badge{margin-left:auto}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .topbar{padding:0 12px;gap:9px}
+  .brand-sub{display:none}
+  .dev-badge{font-size:10.5px;padding:3px 8px}
+  .content{padding:18px 14px 70px}
+  .hero{border-radius:16px;padding:18px 16px}
+  .section-head{gap:11px}
+  .sec-ico{width:38px;height:38px;font-size:18px;border-radius:10px}
+  .hero-actions .btn{flex:1 1 auto;justify-content:center}
+  .cards{grid-template-columns:1fr}
+  summary .sum-desc{margin-left:0;flex-basis:100%;padding-left:18px}
+  .det-body{padding:4px 12px 13px}
+  .code-block pre{font-size:12.4px;padding:11px 12px}
+  table{font-size:13px}
+  thead th,tbody td{padding:8px 10px}
+  .doc-section{margin-top:40px}
+  .to-top{right:12px;bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  .topbar,.sidebar,.overlay,.to-top,.progress,.copy-btn,.hero-actions{display:none!important}
+  .layout{display:block;padding-top:0}
+  .content{max-width:none;padding:0}
+  body{background:#fff;color:#111}
+  .hero,.card,.callout,.code-block,.table-wrap,details{border-color:#ccc;box-shadow:none;background:#fff}
+  .code-block pre{color:#111}
+  h2,h3,.hero h1{color:#000}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka daftar isi" aria-controls="sidebar" aria-expanded="false">☰</button>
+  <a class="brand" href="#top"><span class="brand-mark">☠</span> HackWiFi <span class="brand-sub">Docs v3.0</span></a>
+  <span class="dev-badge">» dev by M4sr «</span>
+  <nav class="top-actions" aria-label="Pintasan">
+    <a class="top-link" href="#instalasi">Instalasi</a>
+    <a class="top-link" href="#cli">Referensi CLI</a>
+    <a class="top-link" href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Daftar isi dokumentasi">
+    <div class="search-wrap">
+      <input id="navSearch" type="search" placeholder="Cari fitur... (tekan /)" aria-label="Cari di daftar isi" autocomplete="off">
+    </div>
+    <nav id="toc">
+      <div class="nav-group">
+        <div class="nav-title">Memulai</div>
+        <a class="nav-link" href="#ringkasan"><span class="n-num">01</span> Ringkasan</a>
+        <a class="nav-link" href="#instalasi"><span class="n-num">02</span> Instalasi &amp; Kebutuhan</a>
+        <a class="nav-link" href="#mulai"><span class="n-num">03</span> Menjalankan &amp; Navigasi</a>
+        <a class="nav-link" href="#menu"><span class="n-num">04</span> Daftar Menu Utama</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Panduan Fitur</div>
+        <a class="nav-link" href="#scan"><span class="n-num">1</span> Scan Jaringan</a>
+        <a class="nav-link" href="#serangan"><span class="n-num">2</span> Serangan</a>
+        <a class="nav-link" href="#handshake"><span class="n-num">3</span> Tangkap Handshake</a>
+        <a class="nav-link" href="#crack"><span class="n-num">4</span> Crack Password</a>
+        <a class="nav-link" href="#wps"><span class="n-num">5</span> Serangan WPS</a>
+        <a class="nav-link" href="#portal"><span class="n-num">6</span> Captive Portal</a>
+        <a class="nav-link" href="#dashboard"><span class="n-num">7</span> Dashboard Live</a>
+        <a class="nav-link" href="#wordgen"><span class="n-num">8</span> Generator Wordlist</a>
+        <a class="nav-link" href="#auto"><span class="n-num">9</span> Mode Auto</a>
+        <a class="nav-link" href="#laporan"><span class="n-num">10</span> Laporan</a>
+        <a class="nav-link" href="#bersihkan"><span class="n-num">11</span> Bersihkan Data</a>
+        <a class="nav-link" href="#pengaturan"><span class="n-num">12</span> Pengaturan</a>
+        <a class="nav-link" href="#tema"><span class="n-num">13</span> Tema</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">Referensi</div>
+        <a class="nav-link" href="#alur"><span class="n-num">A</span> Contoh Alur Kerja</a>
+        <a class="nav-link" href="#cli"><span class="n-num">B</span> Referensi CLI</a>
+        <a class="nav-link" href="#output"><span class="n-num">C</span> Struktur File &amp; Output</a>
+        <a class="nav-link" href="#faq"><span class="n-num">D</span> FAQ &amp; Troubleshooting</a>
+        <a class="nav-link" href="#glosarium"><span class="n-num">E</span> Glosarium</a>
+      </div>
+      <div class="nav-empty" id="navEmpty">Tidak ada bagian yang cocok.</div>
+    </nav>
+    <div class="sidebar-foot">
+      📄 Dokumentasi offline satu file. Buka <code>index.html</code> langsung di browser — tidak butuh internet.
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="hero-badges">
+        <span class="pill pill-ok">v3.0</span>
+        <span class="pill pill-info">Python 3.9+</span>
+        <span class="pill">Linux · WiFi</span>
+        <span class="pill pill-glow">dev by M4sr</span>
+      </div>
+      <h1>HackWiFi<span class="hl">Dokumentasi Lengkap &amp; Tata Cara Penggunaan<span class="cursor" aria-hidden="true"></span></span></h1>
+      <p class="hero-lead">
+        Toolkit keamanan WiFi serba ada: scan jaringan, serangan deauth sampai evil twin,
+        tangkap handshake WPA, crack password, WPS, captive portal, dashboard live,
+        generator wordlist, sampai mode otomatis penuh — semuanya dalam satu menu interaktif
+        berbahasa Indonesia dengan tampilan hacker.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#instalasi">🚀 Mulai dari Instalasi</a>
+        <a class="btn" href="#menu">📋 Lihat 14 Menu</a>
+        <a class="btn" href="#alur">🧭 Contoh Alur Kerja</a>
+      </div>
+      <div class="hero-grid">
+        <div class="term-window" aria-label="Contoh tampilan menu HackWiFi">
+          <div class="term-bar">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span>python3 main.py — Menu Utama</span>
+          </div>
+<pre>
+╔═ HACKWIFI  //  SUITE SERANGAN WIFI  //  v3.0 ══════════════╗
+║             <span class="dev">»  dev by M4sr  «</span>  ·  KUASAI UDARA             ║
+╚════════════════════════════════════════════════════════════╝
+ ┌─ Menu Utama ──────────────────────────────────────────────┐
+ │  <span class="g">► [ 1]</span>  Scan Jaringan       Temukan WiFi di sekitar      │
+ │    [ 2]  Serangan            Deauth / PMKID / Evil Twin   │
+ │    [ 3]  Tangkap Handshake   Handshake WPA 4-way          │
+ │    [ 4]  Crack Password      Kamus / brute / mask         │
+ │    [ 5]  Serangan WPS        PIN / Pixie Dust             │
+ │    [ 6]  Captive Portal      Halaman login phishing       │
+ │    [ 7]  Dashboard           Monitor live (auto scan)     │
+ │    [ 8]  Generator Wordlist  Buat otomatis dari SSID      │
+ │    [ 9]  Mode Auto           Rantai otomatis + laporan    │
+ │    [10]  Laporan             Ekspor ulang sesi terakhir   │
+ │    [11]  Bersihkan Data      Hapus capture &amp; laporan      │
+ │    [12]  Pengaturan          Atur nilai default           │
+ │    [13]  Tema                Ganti tema hacker            │
+ │    [14]  Keluar              Tinggalkan toolkit           │
+ └───────────────────────────────────────────────────────────┘
+   <span class="m">↑↓ / W S navigasi · Enter pilih · angka · Esc kembali</span>
+</pre>
+        </div>
+        <div class="hero-facts">
+          <div class="fact">
+            <span class="fact-ico">🇮🇩</span>
+            <div><b>100% Bahasa Indonesia</b><small>Menu, pesan, laporan, halaman portal, dan bantuan CLI sudah dilokalkan.</small></div>
+          </div>
+          <div class="fact">
+            <span class="fact-ico">🖥️</span>
+            <div><b>Adaptif &amp; responsif</b><small>Layout 2-panel di terminal lebar, otomatis ringkas di terminal sempit — tidak ada box terpotong.</small></div>
+          </div>
+          <div class="fact">
+            <span class="fact-ico">🎨</span>
+            <div><b>5 tema hacker</b><small>Matrix, Cyberpunk, Ghost, Blood, Terminal — bisa diganti kapan saja dan tersimpan.</small></div>
+          </div>
+          <div class="fact">
+            <span class="fact-ico">📦</span>
+            <div><b>Semua di dalam box</b><small>Log live, tabel hasil, konfirmasi, dan input tampil di dalam frame UI — terminal tidak scroll acak.</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RINGKASAN ================= -->
+    <section class="doc-section" id="ringkasan">
+      <div class="section-head">
+        <div class="sec-ico">🧭</div>
+        <div>
+          <p class="eyebrow">Memulai · 01</p>
+          <h2>Ringkasan</h2>
+          <p class="lead">HackWiFi adalah toolkit audit keamanan WiFi untuk laboratorium dan pengujian yang diizinkan. Ada dua cara memakainya: lewat <strong>menu interaktif</strong> (disarankan) atau lewat <strong>perintah CLI</strong> untuk otomasi.</p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="card-ico">🎮</span>
+          <h4>Menu Interaktif</h4>
+          <p>Jalankan <code>python3 main.py</code> tanpa argumen. Navigasi panah, Enter, Esc, atau tombol angka. Semua hasil muncul rapi di dalam box.</p>
+        </div>
+        <div class="card">
+          <span class="card-ico">⌨️</span>
+          <h4>CLI / Otomasi</h4>
+          <p>Untuk scripting &amp; terminal kedua: <code>python3 main.py scan</code>, <code>handshake</code>, <code>crack</code>, <code>auto</code>, dan lainnya. Lihat <a href="#cli">Referensi CLI</a>.</p>
+        </div>
+        <div class="card">
+          <span class="card-ico">🔌</span>
+          <h4>Dongle USB?</h4>
+          <p>Tidak masalah. Interface seperti <code>wlan0</code> yang tidak ada akan otomatis diganti adapter asli, misalnya <code>wlx001011002b30</code>.</p>
+        </div>
+        <div class="card">
+          <span class="card-ico">🔐</span>
+          <h4>Root vs Non-Root</h4>
+          <p>Scan, dashboard, wordgen, laporan, dan bersihkan data jalan tanpa root. Serangan, handshake, WPS, dan portal butuh <code>sudo</code>.</p>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <div class="ct">⚠️ Peringatan Etika &amp; Hukum</div>
+        <p>Gunakan HackWiFi <strong>hanya pada jaringan milik sendiri</strong> atau jaringan yang Anda punya <strong>izin tertulis</strong> untuk diuji. Menyadap, menyerang, atau mengambil alih jaringan orang lain tanpa izin melanggar hukum di Indonesia (mis. UU ITE) dan di yurisdiksi lain. Penulis tidak bertanggung jawab atas penyalahgunaan.</p>
+      </div>
+
+      <h3>Peta Fitur</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kebutuhan</th><th>Fitur</th><th>Menu</th><th>Root?</th></tr></thead>
+          <tbody>
+            <tr><td>Lihat WiFi sekitar</td><td>Scan Jaringan</td><td><a href="#scan">1 · Scan</a></td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>Putuskan / ganggu klien</td><td>Deauth, Auth DoS, Beacon Flood</td><td><a href="#serangan">2 · Serangan</a></td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>AP palsu</td><td>Evil Twin</td><td><a href="#serangan">2 · Serangan</a></td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>Tangkap handshake WPA</td><td>Handshake capture + deauth</td><td><a href="#handshake">3 · Handshake</a></td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>Tebak password dari capture</td><td>Crack (dictionary/brute/mask/rule)</td><td><a href="#crack">4 · Crack</a></td><td><span class="pill pill-ok">Umumnya tidak</span></td></tr>
+            <tr><td>Serang WPS</td><td>PIN brute-force &amp; Pixie Dust</td><td><a href="#wps">5 · WPS</a></td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>Tarik kredensial via portal</td><td>Captive Portal (6 tema)</td><td><a href="#portal">6 · Portal</a></td><td><span class="pill pill-root">Port &lt;1024 butuh sudo</span></td></tr>
+            <tr><td>Pantau jaringan live</td><td>Dashboard auto-scan</td><td><a href="#dashboard">7 · Dashboard</a></td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>Buat kamus dari SSID</td><td>Generator Wordlist</td><td><a href="#wordgen">8 · Wordlist</a></td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>Semua sekaligus</td><td>Mode Auto + laporan</td><td><a href="#auto">9 · Mode Auto</a></td><td><span class="pill pill-root">Butuh sudo untuk serangan</span></td></tr>
+            <tr><td>Dokumentasi hasil</td><td>Laporan JSON / HTML / TXT</td><td><a href="#laporan">10 · Laporan</a></td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>Bersih-bersih file lama</td><td>Bersihkan Data</td><td><a href="#bersihkan">11 · Bersihkan</a></td><td><span class="pill pill-ok">Tidak</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= INSTALASI ================= -->
+    <section class="doc-section" id="instalasi">
+      <div class="section-head">
+        <div class="sec-ico">📦</div>
+        <div>
+          <p class="eyebrow">Memulai · 02</p>
+          <h2>Instalasi &amp; Kebutuhan</h2>
+          <p class="lead">Siapkan Python, library, dan (opsional) tool sistem. Tanpa tool sistem pun fitur dasar seperti scan, dashboard, wordgen, dan laporan tetap jalan.</p>
+        </div>
+      </div>
+
+      <h3>Yang Dibutuhkan</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Komponen</th><th>Wajib?</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td>Linux + Python 3.9+</td><td><span class="pill pill-ok">Wajib</span></td><td>Diuji di Linux dengan terminal ANSI. macOS mungkin jalan sebagian; Windows native tidak didukung penuh.</td></tr>
+            <tr><td>Adapter WiFi</td><td><span class="pill pill-ok">Wajib</span></td><td>Bisa adapter bawaan (<code>wlan0</code>) atau dongle USB (<code>wlx...</code>). Serangan injeksi butuh dongle yang mendukung monitor mode.</td></tr>
+            <tr><td><code>nmcli</code></td><td><span class="pill pill-info">Disarankan</span></td><td>Untuk scan akurat tanpa root, termasuk USB dongle dalam mode managed.</td></tr>
+            <tr><td><code>aircrack-ng</code> suite</td><td><span class="pill pill-info">Opsional</span></td><td><code>airodump-ng</code>, <code>aireplay-ng</code>, <code>aircrack-ng</code> — untuk capture handshake, deauth, dan crack backend aircrack.</td></tr>
+            <tr><td><code>reaver</code> &amp; <code>wash</code></td><td><span class="pill pill-info">Opsional</span></td><td>Serangan WPS PIN &amp; Pixie Dust.</td></tr>
+            <tr><td><code>hcxdumptool</code> / <code>hcxtools</code></td><td><span class="pill pill-info">Opsional</span></td><td>Penangkapan PMKID &amp; konversi capture untuk hashcat.</td></tr>
+            <tr><td><code>hashcat</code></td><td><span class="pill pill-info">Opsional</span></td><td>Backend crack GPU — paling cepat jika tersedia.</td></tr>
+            <tr><td><code>mdk4</code></td><td><span class="pill pill-info">Opsional</span></td><td>Beacon flood &amp; Auth DoS.</td></tr>
+            <tr><td><code>hostapd</code></td><td><span class="pill pill-info">Opsional</span></td><td>Evil Twin; fallback lain tersedia jika tidak terpasang.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Langkah Instalasi</h3>
+      <ol class="steps">
+        <li><b>Masuk ke folder proyek</b> lalu (opsional) buat virtualenv.</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>cd /home/m4sr/Coding/hackwifi
+python3 -m venv venv &amp;&amp; source venv/bin/activate</code></pre>
+      </div>
+      <ol class="steps" start="2">
+        <li><b>Pasang library Python</b> yang dibutuhkan.</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>pip install -r requirements.txt
+# Isi: scapy (opsional), rich, flask (untuk portal)</code></pre>
+      </div>
+      <ol class="steps" start="3">
+        <li><b>Pasang tool sistem</b> (opsional, disarankan untuk fitur serangan).</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Debian / Ubuntu
+sudo apt update
+sudo apt install aircrack-ng reaver hashcat hcxdumptool hcxtools mdk4 hostapd
+
+# Cek tool yang terdeteksi
+which nmcli airodump-ng aireplay-ng aircrack-ng hashcat reaver wash hcxdumptool mdk4</code></pre>
+      </div>
+      <ol class="steps" start="4">
+        <li><b>Cek interface wireless</b> yang tersedia. Catat namanya bila ingin mengatur manual.</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>nmcli device status
+ip link show
+# contoh hasil: wlx001011002b30 (USB dongle), wlan0 (internal)</code></pre>
+      </div>
+      <ol class="steps" start="5">
+        <li><b>Jalankan!</b> Tanpa argumen untuk menu interaktif, atau dengan <code>sudo</code> jika ingin serangan penuh bisa mengeksekusi.</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py          # menu interaktif (scan, dashboard, wordgen, crack, laporan)
+sudo python3 main.py     # menu interaktif + izin penuh untuk deauth/handshake/WPS/portal</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="ct">💡 Monitor Mode</div>
+        <p>Beberapa serangan (deauth, handshake airodump, evil twin) membutuhkan adapter dalam <strong>monitor mode</strong>. HackWiFi mencoba mengurusnya otomatis bila dijalankan dengan root, tetapi bisa juga disiapkan manual:</p>
+        <div class="code-block" style="margin-bottom:4px">
+          <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo airmon-ng start wlx001011002b30
+# atau: sudo iw dev wlx001011002b30 set type monitor</code></pre>
+        </div>
+      </div>
+
+      <h3>Root vs Non-Root</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aktivitas</th><th>Tanpa sudo</th><th>Dengan sudo</th></tr></thead>
+          <tbody>
+            <tr><td>Scan Jaringan (nmcli)</td><td><span class="pill pill-ok">Bisa</span></td><td><span class="pill pill-ok">Bisa</span></td></tr>
+            <tr><td>Dashboard Live</td><td><span class="pill pill-ok">Bisa</span></td><td><span class="pill pill-ok">Bisa</span></td></tr>
+            <tr><td>Generator Wordlist</td><td><span class="pill pill-ok">Bisa</span></td><td><span class="pill pill-ok">Bisa</span></td></tr>
+            <tr><td>Laporan &amp; Bersihkan Data</td><td><span class="pill pill-ok">Bisa</span></td><td><span class="pill pill-ok">Bisa</span></td></tr>
+            <tr><td>Crack Password</td><td><span class="pill pill-ok">Bisa</span></td><td><span class="pill pill-ok">Bisa</span></td></tr>
+            <tr><td>Deauth / Beacon / Evil Twin / PMKID / Auth DoS</td><td><span class="pill pill-danger">Ditolak — minta root</span></td><td><span class="pill pill-ok">Jalan</span></td></tr>
+            <tr><td>Tangkap Handshake</td><td><span class="pill pill-danger">Ditolak — minta root</span></td><td><span class="pill pill-ok">Jalan</span></td></tr>
+            <tr><td>Serangan WPS</td><td><span class="pill pill-danger">Gagal / butuh root</span></td><td><span class="pill pill-ok">Jalan</span></td></tr>
+            <tr><td>Captive Portal (port 80)</td><td><span class="pill pill-danger">Port &lt;1024 ditolak OS</span></td><td><span class="pill pill-ok">Jalan</span></td></tr>
+            <tr><td>Mode Auto / Attack penuh</td><td><span class="pill pill-root">Scan jalan, serangan ditolak</span></td><td><span class="pill pill-ok">Jalan penuh</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Jika aksi yang butuh root dijalankan tanpa sudo, HackWiFi tidak crash: hasilnya tampil pesan jelas <em>“butuh akses root — jalankan dengan sudo”</em> di dalam box.</p>
+    </section>
+
+    <!-- ================= MULAI / NAVIGASI ================= -->
+    <section class="doc-section" id="mulai">
+      <div class="section-head">
+        <div class="sec-ico">🎮</div>
+        <div>
+          <p class="eyebrow">Memulai · 03</p>
+          <h2>Menjalankan &amp; Navigasi UI</h2>
+          <p class="lead">Menu interaktif adalah cara paling gampang. Semua tombol penting bisa dioperasikan dengan panah, Enter, Esc, atau angka.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py                  # buka menu (default)
+python3 main.py menu             # sama, eksplisit
+python3 main.py menu --iface wlx001011002b30</code></pre>
+      </div>
+
+      <h3>Tombol Navigasi</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tombol</th><th>Fungsi</th><th>Berlaku di</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>↑</kbd> / <kbd>↓</kbd> atau <kbd>W</kbd> / <kbd>S</kbd></td><td>Pindah pilihan</td><td>Semua menu &amp; pemilih target/file</td></tr>
+            <tr><td><kbd>Enter</kbd></td><td>Pilih / konfirmasi</td><td>Semua menu &amp; prompt</td></tr>
+            <tr><td><kbd>1</kbd> – <kbd>9</kbd>, ketik angka</td><td>Langsung pilih nomor (termasuk dua digit seperti 12, 13)</td><td>Menu bernomor</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Batal / kembali satu langkah</td><td>Submenu, pemilih target, pemilih file, prompt</td></tr>
+            <tr><td><kbd>q</kbd></td><td>Keluar / kembali ke menu</td><td>Menu utama, dashboard live</td></tr>
+            <tr><td><kbd>r</kbd></td><td>Pindai ulang jaringan</td><td>Dashboard Live</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Batalkan proses yang sedang berjalan / hentikan portal</td><td>Semua layar proses</td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>Lanjut dari hasil / keluar dari layar hasil</td><td>Layar hasil proses</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fitur Tampilan</h3>
+      <ul>
+        <li><strong>Header “dev by M4sr”</strong> selalu tersorot di bagian atas, lengkap dengan tagline <em>KUASAI UDARA · KENDALIKAN SINYAL</em>.</li>
+        <li><strong>Layout 2-panel</strong> di terminal ≥78 kolom: menu di kiri, panel info live (operasi terpilih, interface, tema, jam) di kanan. Di terminal sempit otomatis jadi 1-panel ringkas.</li>
+        <li><strong>Adaptif saat resize</strong> — ukuran diambil langsung dari TTY (ioctl), bukan env <code>COLUMNS</code> yang bisa basi. Terminal pendek memakai jendela scroll dengan indikator posisi.</li>
+        <li><strong>Proses di dalam box</strong> — log live scan, crack, handshake, wordgen, auto, dan hasil akhir tampil di layar proses penuh dengan spinner. Tidak ada output nyasar ke luar frame.</li>
+        <li><strong>Pemilih target</strong> — setelah scan muncul daftar jaringan (SSID, BSSID, kanal, sinyal, keamanan). Pilih pakai panah/angka, Esc batal. Target terkuat jadi pilihan awal.</li>
+        <li><strong>Pemilih file</strong> — daftar capture dan wordlist yang tersedia muncul otomatis (terbaru di atas), ada opsi <em>Ketik path manual</em>.</li>
+        <li><strong>Prompt di dalam box</strong> — input seperti SSID/kata tambahan/path muncul dalam kotak bergaya sama.</li>
+        <li><strong>Animasi boot</strong> singkat dengan glitch reveal banner saat menu pertama dibuka.</li>
+      </ul>
+
+      <div class="callout tip">
+        <div class="ct">🖥️ Ukuran Terminal yang Disarankan</div>
+        <p>Idealnya <strong>minimal 80×24</strong>. Di 60×20 tetap jalan dengan layout ringkas; di bawah itu UI tetap berusaha menyesuaikan dengan scroll window. Perbesar jendela terminal bila teks terasa sempit.</p>
+      </div>
+    </section>
+
+    <!-- ================= DAFTAR MENU ================= -->
+    <section class="doc-section" id="menu">
+      <div class="section-head">
+        <div class="sec-ico">📋</div>
+        <div>
+          <p class="eyebrow">Memulai · 04</p>
+          <h2>Daftar Menu Utama</h2>
+          <p class="lead">Ada 14 item di menu utama. Klik nama fitur untuk lompat ke panduan detailnya.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Menu</th><th>Fungsinya</th><th>Root?</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><a href="#scan">📡 Scan Jaringan</a></td><td>Temukan WiFi sekitar, urut sinyal terkuat, tampil tabel + kekuatan sinyal</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>2</td><td><a href="#serangan">⚔️ Serangan</a></td><td>Deauth, Beacon Flood, Evil Twin, PMKID, Auth DoS</td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>3</td><td><a href="#handshake">🤝 Tangkap Handshake</a></td><td>Tangkap handshake WPA 4-way (dan deauth otomatis)</td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>4</td><td><a href="#crack">🔑 Crack Password</a></td><td>Uji kamus / brute-force / mask / aturan dari file capture</td><td><span class="pill pill-ok">Umumnya tidak</span></td></tr>
+            <tr><td>5</td><td><a href="#wps">📶 Serangan WPS</a></td><td>Brute-force PIN WPS atau Pixie Dust</td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>6</td><td><a href="#portal">🎣 Captive Portal</a></td><td>Halaman login phishing 6 tema untuk evil twin</td><td><span class="pill pill-root">Port 80 perlu sudo</span></td></tr>
+            <tr><td>7</td><td><a href="#dashboard">📊 Dashboard</a></td><td>Monitor jaringan &amp; sesi live — auto scan, file terbaru, feed aktivitas</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>8</td><td><a href="#wordgen">📝 Generator Wordlist</a></td><td>Buat wordlist otomatis dari SSID/BSSID target</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>9</td><td><a href="#auto">🤖 Mode Auto</a></td><td>Pilih target dulu → wordlist → deauth → handshake → crack → laporan</td><td><span class="pill pill-root">Butuh sudo</span></td></tr>
+            <tr><td>10</td><td><a href="#laporan">📄 Laporan</a></td><td>Ekspor ulang sesi terakhir ke JSON + HTML + TXT</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>11</td><td><a href="#bersihkan">🧹 Bersihkan Data</a></td><td>Hapus semua capture dan/atau laporan lama dengan konfirmasi</td><td><span class="pill pill-ok">Tidak*</span></td></tr>
+            <tr><td>12</td><td><a href="#pengaturan">⚙️ Pengaturan</a></td><td>Atur interface, durasi, wordlist default, backend, port portal, dll.</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>13</td><td><a href="#tema">🎨 Tema</a></td><td>Ganti tema tampilan hacker (5 pilihan)</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+            <tr><td>14</td><td>🚪 Keluar</td><td>Keluar dari toolkit</td><td><span class="pill pill-ok">Tidak</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">* File capture yang dibuat saat menjalankan sebagai root bisa dimiliki <code>root</code>, sehingga penghapusan tanpa sudo bisa gagal untuk file tersebut. Jalankan <code>sudo python3 main.py</code> atau hapus lewat CLI dengan sudo bila perlu.</p>
+    </section>
+
+    <!-- ================= 1. SCAN ================= -->
+    <section class="doc-section" id="scan">
+      <div class="section-head">
+        <div class="sec-ico">📡</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 1</p>
+          <h2>Scan Jaringan</h2>
+          <p class="lead">Cari tahu WiFi apa saja yang ada di sekitar beserta kanal, sinyal, keamanan, dan kekuatan sinyalnya.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-ok">Tanpa root</span>
+        <span class="pill pill-info">Backend: nmcli / iw / iwlist</span>
+        <span class="pill">Default durasi: 10 detik</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Dari Menu Utama, pilih <strong>1 · Scan Jaringan</strong> (atau tekan <kbd>1</kbd> lalu <kbd>Enter</kbd>).</li>
+        <li>Layar proses menampilkan log live pemindaian di dalam box.</li>
+        <li>Tabel <strong>Jaringan Ditemukan</strong> muncul, diurutkan dari sinyal terkuat: SSID, BSSID, Kanal, Sinyal (dBm), Keamanan, Kekuatan.</li>
+        <li>Tekan <kbd>Enter</kbd> atau <kbd>Esc</kbd> untuk kembali ke menu.</li>
+      </ol>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Scan standar (interface otomatis menyesuaikan adapter yang ada)
+python3 main.py scan --duration 15 --sort signal
+
+# Tentukan interface & urutkan berdasarkan kanal
+python3 main.py scan --iface wlx001011002b30 --sort channel
+
+# Keluaran JSON (untuk diolah script lain)
+python3 main.py scan --json</code></pre>
+      </div>
+      <p class="small muted">Opsi <code>--sort</code>: <code>signal</code> (default), <code>channel</code>, <code>ssid</code>, <code>security</code>. Interface default di config akan otomatis diganti adapter nyata bila <code>wlan0</code> tidak ada.</p>
+
+      <div class="callout tip">
+        <div class="ct">💡 Tips</div>
+        <ul>
+          <li>Pakai durasi 10–15 detik agar jaringan yang sinyalnya lemah tetap tertangkap.</li>
+          <li>Di menu, pemilih target (<strong>Pilih Target</strong>) dipakai ulang oleh fitur Serangan, Handshake, WPS, Wordlist, dan Mode Auto — jadi tidak perlu scan manual berulang.</li>
+          <li>Kalau hasil kosong: pastikan adapter tidak dalam monitor mode yang memutus <code>nmcli</code>, atau coba <code>--iface</code> lain.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 2. SERANGAN ================= -->
+    <section class="doc-section" id="serangan">
+      <div class="section-head">
+        <div class="sec-ico">⚔️</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 2</p>
+          <h2>Serangan</h2>
+          <p class="lead">Lima jenis serangan aktif terhadap target terpilih. Semuanya membutuhkan akses root dan (kecuali Beacon Flood) meminta Anda memilih target dulu.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-root">Butuh sudo / root</span>
+        <span class="pill pill-danger">Gunakan hanya dengan izin</span>
+      </div>
+
+      <h3>Jenis Serangan</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Serangan</th><th>Fungsi</th><th>Target?</th><th>Durasi di menu</th></tr></thead>
+          <tbody>
+            <tr><td>💨 Serangan Deauth</td><td>Memutus koneksi klien agar reconnect (memicu handshake). Tool: <code>aireplay-ng</code>.</td><td>Ya</td><td><code>deauth_duration</code> (30s)</td></tr>
+            <tr><td>📡 Banjir Beacon</td><td>Membanjiri udara dengan SSID/BSSID palsu. Tool: <code>mdk4</code> / fallback.</td><td>Tidak — langsung jalan</td><td>—</td></tr>
+            <tr><td>👯 Evil Twin</td><td>Membuat access point palsu meniru SSID target di kanal target.</td><td>Ya</td><td><code>capture_duration</code> (60s)</td></tr>
+            <tr><td>🔑 Serangan PMKID</td><td>Menangkap PMKID tanpa perlu menunggu klien terhubung. Tool: <code>hcxdumptool</code>.</td><td>Ya</td><td><code>capture_duration</code> (60s)</td></tr>
+            <tr><td>🚫 Auth DoS</td><td>Membanjiri permintaan autentikasi ke target. Tool: <code>mdk4</code>.</td><td>Ya</td><td><code>deauth_duration</code> (30s)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>2 · Serangan</strong>, lalu pilih salah satu serangan.</li>
+        <li>Untuk Deauth, Evil Twin, PMKID, dan Auth DoS: muncul layar scan lalu <strong>Pilih Target</strong>. Pilih dengan panah/angka + Enter, atau Esc untuk batal.</li>
+        <li>Proses berjalan di dalam box proses — log perintah dan hasilnya tampil live. Tekan <kbd>Ctrl</kbd>+<kbd>C</kbd> untuk menghentikan lebih cepat.</li>
+        <li>Layar hasil menampilkan ringkasan; tekan <kbd>Enter</kbd> untuk kembali.</li>
+      </ol>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Deauth ke target tertentu
+sudo python3 main.py deauth --ssid "MyWiFi" --duration 30 --rate 32
+
+# Deauth hanya ke klien tertentu (opsional --clients)
+sudo python3 main.py deauth --bssid AA:BB:CC:DD:EE:FF --clients 11:22:33:44:55:66
+
+# Rantai penuh: scan + deauth + tangkap handshake
+sudo python3 main.py attack --ssid "MyWiFi" --deauth-duration 30 --capture-duration 60</code></pre>
+      </div>
+
+      <div class="callout danger">
+        <div class="ct">⚠️ Perhatikan</div>
+        <p>Tanpa root, HackWiFi akan menolak dengan pesan <em>“butuh akses root — jalankan dengan sudo”</em> dan tidak menjalankan tool eksternal. Serangan aktif hanya untuk lab/aset sendiri.</p>
+      </div>
+    </section>
+
+    <!-- ================= 3. HANDSHAKE ================= -->
+    <section class="doc-section" id="handshake">
+      <div class="section-head">
+        <div class="sec-ico">🤝</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 3</p>
+          <h2>Tangkap Handshake</h2>
+          <p class="lead">Menangkap paket WPA 4-way handshake dari target supaya bisa diuji kekuatan password-nya secara offline (crack).</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-root">Butuh sudo / root</span>
+        <span class="pill pill-info">Backend: airodump-ng (+ deauth aireplay-ng)</span>
+        <span class="pill">Default durasi: 60 detik</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>3 · Tangkap Handshake</strong>.</li>
+        <li>Scan otomatis berjalan, lalu pilih target di layar <strong>Pilih Target</strong>.</li>
+        <li>Proses capture berjalan di dalam box: airodump-ng merekam trafik sambil mengirim deauth untuk memaksa klien reconnect (kecuali deauth dimatikan di CLI).</li>
+        <li>HackWiFi memverifikasi file hasil capture. Jika handshake tertangkap, layar hasil menampilkan status <strong>✓</strong> dan path file capture.</li>
+        <li>Gunakan file <code>.cap</code> itu di menu <a href="#crack">4 · Crack Password</a>.</li>
+      </ol>
+
+      <h3>Nama &amp; Lokasi File</h3>
+      <p>Nama file memakai <strong>nama WiFi (SSID)</strong>, bukan lagi BSSID, supaya mudah dikenali:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Format</th><th>Contoh</th></tr></thead>
+          <tbody>
+            <tr><td><code>hs_&lt;NamaWiFi&gt;_&lt;YYYYMMDD_HHMMSS&gt;-01.cap</code></td><td><code>captures/hs_SUSENO_20261218_081148-01.cap</code></td></tr>
+            <tr><td>Spasi / simbol dirapikan</td><td>SSID <code>My WiFi 2.4G</code> → <code>hs_My_WiFi_2.4G_...-01.cap</code></td></tr>
+            <tr><td>Aksen &amp; emoji dinormalisasi</td><td><code>Café ☕ &lt;3</code> → <code>hs_Cafe_3_...-01.cap</code></td></tr>
+            <tr><td>SSID tersembunyi / kosong</td><td><code>hs_AABBCCDDEEFF_...-01.cap</code> (pakai BSSID)</td></tr>
+            <tr><td>Bentrok nama di detik yang sama</td><td>otomatis diberi akhiran <code>_2</code>, <code>_3</code>, dst.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>airodump-ng juga menulis file pendamping (sidecar) di folder yang sama: <code>-01.csv</code>, <code>-01.kismet.csv</code>, <code>-01.kismet.netxml</code>, dan <code>-01.log.csv</code>. Semuanya ikut dibersihkan oleh fitur <a href="#bersihkan">Bersihkan Data</a>.</p>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Scan otomatis + pilih target berdasarkan SSID, tangkap 60 detik
+sudo python3 main.py handshake --ssid "MyWiFi" --duration 60 --output captures
+
+# Tanpa mengirim deauth (hanya mendengarkan)
+sudo python3 main.py handshake --ssid "MyWiFi" --no-deauth --duration 90</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="ct">💡 Supaya Handshake Cepat Tertangkap</div>
+        <ul>
+          <li>Dekatkan adapter ke target; sinyal di atas −70 dBm lebih aman.</li>
+          <li>Pastikan ada klien yang terhubung atau akan reconnect — deauth memaksa klien melakukan handshake ulang.</li>
+          <li>Perpanjang <code>--duration</code> (mis. 90–120 detik) bila belum tertangkap.</li>
+          <li>Cek cepat file capture: <code>aircrack-ng captures/hs_Nama_....cap</code> — kalau tertulis <code>1 handshake</code>, siap di-crack.</li>
+          <li>Root diperlukan untuk monitor mode &amp; injeksi; tanpa itu proses akan berhenti dengan pesan jelas.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 4. CRACK ================= -->
+    <section class="doc-section" id="crack">
+      <div class="section-head">
+        <div class="sec-ico">🔑</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 4</p>
+          <h2>Crack Password</h2>
+          <p class="lead">Menguji file capture handshake terhadap kamus, brute-force, mask, atau aturan mutasi — offline di komputer sendiri.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-ok">Umumnya tanpa root</span>
+        <span class="pill pill-info">Backend: auto / hashcat / aircrack / python</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>4 · Crack Password</strong>.</li>
+        <li><strong>Pilih file capture</strong> dari daftar (terbaru di atas, lengkap dengan ukuran) atau pilih <em>Ketik path manual</em>. Esc untuk batal.</li>
+        <li><strong>Pilih mode crack</strong>: Kamus, Brute-force, Mask, atau Aturan.</li>
+        <li>Untuk mode <strong>Kamus</strong> dan <strong>Aturan</strong>, pilih <strong>wordlist</strong> dari daftar file yang tersedia (dari folder <code>wordlists/</code>, folder output, dan default di config), atau ketik path manual.</li>
+        <li>Layar proses menampilkan log live, lalu layar <strong>Hasil Crack</strong> menampilkan status, password (jika ketemu), percobaan, kecepatan, dan backend yang dipakai.</li>
+      </ol>
+
+      <h3>Mode Crack</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mode</th><th>Cocok untuk</th><th>Butuh wordlist?</th><th>Contoh CLI</th></tr></thead>
+          <tbody>
+            <tr><td>📖 <code>dictionary</code></td><td>Mencoba daftar kata sandi dari file wordlist</td><td>Ya</td><td><code>--mode dictionary --wordlist wordlists/sample.txt</code></td></tr>
+            <tr><td>🔨 <code>brute</code></td><td>Semua kombinasi karakter pada rentang panjang tertentu</td><td>Tidak</td><td><code>--mode brute --min-length 8 --max-length 12</code></td></tr>
+            <tr><td>🎭 <code>mask</code></td><td>Pola tertentu, mis. huruf kecil semua atau 4 huruf + 4 angka</td><td>Tidak</td><td><code>--mode mask --mask "?l?l?l?l?l?l?l?l"</code></td></tr>
+            <tr><td>📜 <code>rule</code></td><td>Wordlist + mutasi (kapitalisasi, tambahan angka, dll.)</td><td>Ya</td><td><code>--mode rule --wordlist wordlists/sample.txt</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Placeholder mask hashcat: <code>?l</code> huruf kecil, <code>?u</code> huruf besar, <code>?d</code> angka, <code>?s</code> simbol.</p>
+
+      <h3>Backend</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Backend</th><th>Perilaku</th></tr></thead>
+          <tbody>
+            <tr><td><code>auto</code> (default)</td><td>Untuk <code>.cap/.pcap/.pcapng</code>: pakai <code>aircrack-ng</code> bila tersedia (fallback pure-Python). Untuk <code>.hccapx/.hc22000</code>: pakai <code>hashcat</code> bila tersedia. Bila hashcat diminta untuk <code>.cap</code>, file dikonversi dulu ke format hashcat jika tool konversi tersedia; kalau tidak, otomatis beralih ke <code>aircrack-ng</code>.</td></tr>
+            <tr><td><code>hashcat</code></td><td>GPU, mode 22000 / 16800. Perlu <code>hashcat</code> dan format hash yang sesuai (atau tool konversi seperti <code>hcxpcapngtool</code>).</td></tr>
+            <tr><td><code>aircrack</code> / <code>aircrack-ng</code></td><td>CPU, membaca langsung <code>.cap</code> hasil airodump. Cocok untuk dictionary attack.</td></tr>
+            <tr><td><code>python</code></td><td>Fallback tanpa tool eksternal; dibatasi <code>--max-attempts</code> (default 100.000).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Dictionary attack
+python3 main.py crack --file captures/hs_SUSENO_20261218_081148-01.cap \
+  --ssid "SUSENO" --wordlist captures/wordlist_SUSENO.txt
+
+# Brute-force panjang 8-12
+python3 main.py crack --file captures/hs_SUSENO_....cap --mode brute --min-length 8 --max-length 12
+
+# Mask: 8 huruf kecil
+python3 main.py crack --file captures/hs_SUSENO_....cap --mode mask --mask "?l?l?l?l?l?l?l?l"
+
+# Paksa backend tertentu
+python3 main.py crack --file captures/hs_SUSENO_....cap --wordlist wordlists/sample.txt --backend aircrack</code></pre>
+      </div>
+
+      <div class="callout tip">
+        <div class="ct">💡 Tips</div>
+        <ul>
+          <li>Jika password ditemukan, layar hasil menampilkan <strong>✓ Hasil Crack</strong> dengan password-nya; jika tidak, status <strong>✗</strong> dan saran memperbesar wordlist.</li>
+          <li>Coba dulu wordlist hasil <a href="#wordgen">Generator Wordlist</a> dari SSID target — sering lebih efektif daripada kamus umum.</li>
+          <li>Output <code>aircrack-ng</code> dibersihkan dari kode ANSI dan baris hex dump agar log di dalam box tetap rapi.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 5. WPS ================= -->
+    <section class="doc-section" id="wps">
+      <div class="section-head">
+        <div class="sec-ico">📶</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 5</p>
+          <h2>Serangan WPS</h2>
+          <p class="lead">Menguji fitur WPS pada router yang masih mengaktifkannya — baik dengan brute-force PIN 8 digit maupun Pixie Dust.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-root">Butuh sudo / root</span>
+        <span class="pill pill-info">Tool: reaver / wash</span>
+      </div>
+
+      <h3>Dua Metode</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metode</th><th>Cara kerja</th><th>Kapan dipakai</th></tr></thead>
+          <tbody>
+            <tr><td>🔢 Brute-force PIN</td><td>Mencoba PIN WPS 8 digit dengan filter checksum (PIN WPS punya digit verifikasi).</td><td>Router WPS aktif dan tidak terkunci setelah percobaan gagal.</td></tr>
+            <tr><td>✨ Pixie Dust</td><td>Mengeksploitasi RNG lemah untuk mendapatkan PIN secara offline-like — jauh lebih cepat.</td><td>Router dengan chipset/RNG rentan (banyak router lama).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>5 · Serangan WPS</strong>.</li>
+        <li>Pilih metode: <strong>Brute-force PIN</strong> atau <strong>Pixie Dust</strong>.</li>
+        <li>Scan berjalan lalu pilih target pada layar <strong>Pilih Target</strong>.</li>
+        <li>Proses tampil di dalam box. Durasi mengikuti <code>capture_duration</code> di Pengaturan (default 60 detik).</li>
+        <li>Hasil menampilkan PIN (jika ketemu), status ditemukan, metode, jumlah percobaan, dan penanda Pixie Dust.</li>
+      </ol>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Brute-force PIN
+sudo python3 main.py wps --ssid "MyWiFi" --duration 300
+
+# Pixie Dust (lebih cepat)
+sudo python3 main.py wps --ssid "MyWiFi" --pixie
+
+# Tentukan BSSID langsung
+sudo python3 main.py wps --bssid AA:BB:CC:DD:EE:FF --pixie</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <div class="ct">⚠️ Catatan</div>
+        <p>Banyak router modern menonaktifkan WPS atau mengunci WPS setelah beberapa percobaan gagal. Jika router terkunci, serangan PIN bisa gagal meski tool berjalan normal. Root diperlukan untuk mengatur interface ke mode monitor/reaver.</p>
+      </div>
+    </section>
+
+    <!-- ================= 6. PORTAL ================= -->
+    <section class="doc-section" id="portal">
+      <div class="section-head">
+        <div class="sec-ico">🎣</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 6</p>
+          <h2>Captive Portal</h2>
+          <p class="lead">Menjalankan halaman login WiFi palsu (phishing) yang biasanya dipadukan dengan Evil Twin untuk mencatat kredensial yang diketik korban di lab Anda.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-root">Port &lt;1024 butuh sudo</span>
+        <span class="pill pill-info">Tool: Flask</span>
+        <span class="pill">Output: JSON + CSV</span>
+        <span class="pill pill-danger">Hanya untuk edukasi/izin</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>6 · Captive Portal</strong>.</li>
+        <li>Pilih salah satu dari 6 tema portal. Subjudul menampilkan kolom yang diminta (mis. <code>email, password</code>).</li>
+        <li>Portal berjalan di dalam layar proses pada port <code>portal_port</code> (default 80). Teks petunjuk berhenti dengan <kbd>Ctrl</kbd>+<kbd>C</kbd> tampil di box.</li>
+        <li>Tekan <kbd>Ctrl</kbd>+<kbd>C</kbd> untuk menghentikan portal; layar hasil menampilkan jumlah kredensial yang tertangkap.</li>
+      </ol>
+
+      <h3>Tema Portal</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kunci</th><th>Nama</th><th>Kolom yang dicatat</th></tr></thead>
+          <tbody>
+            <tr><td><code>cafe</code></td><td>☕ WiFi Kedai Kopi</td><td><code>name</code>, <code>email</code>, <code>password</code></td></tr>
+            <tr><td><code>hotel</code></td><td>🏨 WiFi Tamu Hotel</td><td><code>room</code>, <code>lastname</code>, <code>password</code></td></tr>
+            <tr><td><code>airport</code></td><td>✈️ WiFi Bandara</td><td><code>email</code>, <code>password</code></td></tr>
+            <tr><td><code>corporate</code></td><td>🏢 Jaringan Tamu Kantor</td><td><code>email</code>, <code>password</code>, <code>company</code></td></tr>
+            <tr><td><code>social</code></td><td>📱 Portal Masuk Media Sosial</td><td><code>facebook</code>, <code>twitter</code>, <code>password</code></td></tr>
+            <tr><td><code>custom</code></td><td>🔧 Portal Kustom</td><td><code>username</code>, <code>password</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Semua field tersebut adalah label form; data yang dikirim disimpan apa adanya ke file kredensial.</p>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Lihat tema yang tersedia
+python3 main.py portal --list-themes
+
+# Jalankan portal tema kedai kopi di port 8080 (tanpa sudo)
+python3 main.py portal --ssid "Free_Cafe_WiFi" --theme cafe --port 8080
+
+# Port 80 butuh sudo; berhenti otomatis setelah 1 jam
+sudo python3 main.py portal --ssid "Hotel_Guest" --theme hotel --port 80 --duration 3600
+
+# Tentukan folder output kredensial
+python3 main.py portal --theme airport --port 8080 --output portal_captures</code></pre>
+      </div>
+      <div class="callout tip">
+        <div class="ct">💡 Tips</div>
+        <ul>
+          <li>Di menu, kredensial ditulis ke <code>captures/portal/</code>. Lewat CLI, default-nya <code>portal_captures/</code>. Format: <code>creds_&lt;SSID&gt;_&lt;stamp&gt;.json</code> dan <code>.csv</code>.</li>
+          <li>Untuk pengalaman “captive portal” sungguhan, padukan dengan <strong>Evil Twin</strong> (menu 2) atau Mode Auto dengan opsi <code>--portal</code> / <code>--evil-twin</code>.</li>
+          <li>Port &lt;1024 (seperti 80) membutuhkan root. Tanpa root, gunakan port 8080 atau ubah <code>portal_port</code> di Pengaturan.</li>
+        </ul>
+      </div>
+
+      <div class="callout danger">
+        <div class="ct">⚠️ Peringatan</div>
+        <p>Portal ini meniru halaman login layanan asli/umum. Menyebarkannya untuk menipu orang lain adalah tindak pidana. Gunakan hanya di lingkungan uji milik sendiri dengan persetujuan.</p>
+      </div>
+    </section>
+
+    <!-- ================= 7. DASHBOARD ================= -->
+    <section class="doc-section" id="dashboard">
+      <div class="section-head">
+        <div class="sec-ico">📊</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 7</p>
+          <h2>Dashboard Live</h2>
+          <p class="lead">Papan pantau satu layar penuh bertema hacker UI: jaringan sekitar, ringkasan sesi, file terbaru, dan feed aktivitas — semuanya di dalam satu frame tanpa scroll.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-ok">Tanpa root</span>
+        <span class="pill pill-info">Auto scan via nmcli</span>
+        <span class="pill">Rescan otomatis ±15 detik</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>7 · Dashboard</strong>. Dashboard langsung mengambil alih layar penuh dan memindai jaringan di latar belakang.</li>
+        <li>Tekan <kbd>r</kbd> untuk memaksa pindai ulang sekarang juga.</li>
+        <li>Tekan <kbd>q</kbd> atau <kbd>Esc</kbd> untuk keluar dan kembali ke Menu Utama.</li>
+      </ol>
+
+      <h3>Isi Dashboard</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Panel</th><th>Isi</th></tr></thead>
+          <tbody>
+            <tr><td>Header sesi</td><td>Nama interface, tema aktif, dan jam berjalan.</td></tr>
+            <tr><td>Ringkasan sesi</td><td>Jumlah jaringan, terbuka/terkunci, jumlah capture, laporan, dan wordlist.</td></tr>
+            <tr><td>📡 Jaringan Terdeteksi</td><td>Tabel SSID, BSSID, Kanal, Sinyal, Keamanan, Kekuatan — diurutkan sinyal terkuat dan target terkuat di-highlight.</td></tr>
+            <tr><td>🛰 Aktivitas Terakhir</td><td>Feed log live (scan, error, info) dengan spinner saat pemindaian berjalan. Log scanner ditangkap ke feed, tidak tumpah ke terminal.</td></tr>
+            <tr><td>🗂 Capture Terbaru</td><td>Daftar file capture terakhir beserta ukuran dan umur file (“3m lalu”).</td></tr>
+            <tr><td>📄 Laporan Terbaru</td><td>Daftar laporan terakhir di folder laporan.</td></tr>
+            <tr><td>📝 Wordlist Tersedia</td><td>File wordlist yang ditemukan di folder wordlist &amp; output.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Di terminal pendek, dashboard otomatis masuk <strong>mode ringkas</strong> dan memilih panel paling penting agar muat tanpa scroll. Jumlah baris selalu dijaga ≤ tinggi terminal. API lama dashboard (untuk integrasi) tetap tersedia.</p>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Dashboard live (q / Esc / Ctrl+C untuk berhenti, r untuk rescan)
+python3 main.py dashboard --iface wlx001011002b30
+
+# Batasi durasi & atur interval refresh
+python3 main.py dashboard --duration 60 --refresh 1.0
+
+# Snapshot sekali render lalu keluar (cocok untuk skrip / screenshot)
+python3 main.py dashboard --snapshot</code></pre>
+      </div>
+      <div class="callout tip">
+        <div class="ct">💡 Tips</div>
+        <ul>
+          <li>Dashboard memakai tema dari <code>hackwifi_config.json</code>, jadi warnanya sinkron dengan menu.</li>
+          <li>Mode <code>--snapshot</code> mencetak satu frame berisi data scan tanpa banner/log nyasar — enak untuk dipipe atau dicek cepat.</li>
+          <li>Jika terminal sangat kecil, perbesar jendela agar lebih banyak panel yang tampil.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 8. WORDGEN ================= -->
+    <section class="doc-section" id="wordgen">
+      <div class="section-head">
+        <div class="sec-ico">📝</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 8</p>
+          <h2>Generator Wordlist</h2>
+          <p class="lead">Membuat kamus kata sandi bertarget dari nama WiFi (SSID), alamat MAC (BSSID), kata tambahan, dan pola umum — siap dipakai di menu Crack.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-ok">Tanpa root</span>
+        <span class="pill">Default output: <code>captures/wordlist_&lt;SSID&gt;.txt</code> (menu)</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>8 · Generator Wordlist</strong>.</li>
+        <li>Scan berjalan dan Anda memilih target di layar <strong>Pilih Target</strong>.</li>
+        <li>Isi prompt di dalam box:
+          <ul>
+            <li><strong>SSID</strong> — default mengikuti target; bisa diganti.</li>
+            <li><strong>Kata Tambahan</strong> — opsional, pisahkan dengan spasi (mis. nama, tahun, hobi). Enter = kosong.</li>
+            <li><strong>Output File</strong> — default <code>captures/wordlist_&lt;NamaWiFi&gt;.txt</code>; ganti bila mau lokasi lain, nama otomatis diamankan.</li>
+          </ul>
+        </li>
+        <li>Proses menampilkan jumlah kata, lokasi file, dan contoh kandidat di layar hasil.</li>
+      </ol>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Dari SSID + kata tambahan, tampilkan 20 contoh pertama
+python3 main.py wordgen --ssid "CoffeeShopWiFi" --extra coffee wifi --show-sample
+
+# Dari SSID + BSSID, tentukan file output & batas kata
+python3 main.py wordgen --ssid "MyNetwork" --bssid "AA:BB:CC:DD:EE:FF" \
+  --output wordlists/target.txt --max-words 20000
+
+# Tanpa --ssid/--bssid sama sekali → CLI memakai demo SSID CoffeeShopWiFi
+python3 main.py wordgen --show-sample</code></pre>
+      </div>
+      <p class="small muted">Default output CLI: <code>wordlists/generated.txt</code>. Yang dihasilkan antara lain: variasi kapitalisasi, leet speak (a→4, s→5, @, dll.), sufiks/prefix umum (tahun, angka, tanda baca, pola keyboard seperti <code>1q2w3e</code>), potongan kata SSID, serta kombinasi dengan kata tambahan.</p>
+      <div class="callout tip">
+        <div class="ct">💡 Tips</div>
+        <p>Semakin khas SSID-nya (mis. <code>KopiKenangan2024</code>), semakin relevan kandidat yang dihasilkan. Setelah dibuat, langsung pilih file itu di menu <a href="#crack">Crack Password</a> atau pakai di Mode Auto.</p>
+      </div>
+    </section>
+
+    <!-- ================= 9. AUTO ================= -->
+    <section class="doc-section" id="auto">
+      <div class="section-head">
+        <div class="sec-ico">🤖</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 9</p>
+          <h2>Mode Auto</h2>
+          <p class="lead">Rantai otomatis penuh dari satu target pilihan Anda: buat wordlist → deauth → tangkap handshake → crack → buat laporan.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-root">Butuh sudo untuk eksekusi penuh</span>
+        <span class="pill pill-info">Target dipilih dulu, bukan otomatis</span>
+      </div>
+
+      <h3>Alur di Menu</h3>
+      <div class="flow" aria-label="Alur Mode Auto">
+        <span class="node hot">Pilih Target</span><span class="arrow">→</span>
+        <span class="node">Wordlist</span><span class="arrow">→</span>
+        <span class="node">Deauth</span><span class="arrow">→</span>
+        <span class="node">Handshake</span><span class="arrow">→</span>
+        <span class="node">Crack</span><span class="arrow">→</span>
+        <span class="node">Laporan</span>
+      </div>
+      <ol class="steps">
+        <li>Pilih <strong>9 · Mode Auto</strong>.</li>
+        <li>Scan berjalan dan muncul layar <strong>Pilih Target</strong>. <strong>Tidak ada serangan yang jalan sebelum Anda memilih target.</strong> Tekan <kbd>Esc</kbd> untuk membatalkan total dan kembali ke menu — tidak ada deauth, wordlist, atau file yang dibuat.</li>
+        <li>Setelah memilih target, layar proses menampilkan urutan:
+          <ul>
+            <li><strong>Target</strong> terpilih ditampilkan.</li>
+            <li><strong>Wordgen</strong>: wordlist dibuat dari SSID target, disimpan sebagai <code>captures/wordlist_&lt;NamaWiFi&gt;_&lt;stamp&gt;.txt</code>.</li>
+            <li><strong>Deauth</strong>: mengirim deauth ke target.</li>
+            <li><strong>Handshake</strong>: menangkap handshake WPA; file capture memakai nama WiFi.</li>
+            <li><strong>Crack</strong>: menguji handshake dengan wordlist hasil generate (jika handshake tertangkap).</li>
+            <li><strong>Laporan</strong>: menulis JSON + HTML + TXT ke folder laporan.</li>
+          </ul>
+        </li>
+        <li>Jika tidak ada handshake tertangkap, langkah crack dilewati dengan pesan yang jelas; laporan tetap dibuat.</li>
+      </ol>
+
+      <h3>Cara Pakai via CLI</h3>
+      <p>Di CLI, Mode Auto memilih target dengan sinyal terkuat secara otomatis (tanpa interaksi) dan menjalankan 6 langkah bernomor di log:</p>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Mode auto penuh (butuh sudo untuk deauth & handshake)
+sudo python3 main.py auto --iface wlx001011002b30
+
+# Pakai wordlist sendiri & lewati generator
+sudo python3 main.py auto --wordlist wordlists/sample.txt --no-wordgen
+
+# Tambah kata dasar untuk wordgen otomatis
+sudo python3 main.py auto --extra-words kopi wifi 2026
+
+# Sekaligus jalankan evil twin + captive portal (background)
+sudo python3 main.py auto --evil-twin --portal --portal-theme cafe --portal-port 8080
+
+# Tampilkan dashboard live di background selama auto berjalan
+sudo python3 main.py auto --dashboard --output captures --report-dir reports</code></pre>
+      </div>
+      <div class="callout warn">
+        <div class="ct">⚠️ Catatan</div>
+        <ul>
+          <li>Tanpa root, langkah serangan akan gagal dengan pesan “butuh akses root” — gunakan <code>sudo python3 main.py</code> bila ingin seluruh rantai berjalan.</li>
+          <li>Opsi <code>--portal</code> / <code>--evil-twin</code> di CLI berjalan sebagai thread background; kredensial portal auto ditulis ke <code>&lt;output&gt;/portal/</code>.</li>
+          <li><code>--dashboard</code> di CLI berjalan senyap di background agar tidak mengacaukan log terminal.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= 10. LAPORAN ================= -->
+    <section class="doc-section" id="laporan">
+      <div class="section-head">
+        <div class="sec-ico">📄</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 10</p>
+          <h2>Laporan</h2>
+          <p class="lead">Mengekspor ulang sesi terakhir (dari laporan JSON terbaru) menjadi JSON, HTML, dan teks biasa untuk dokumentasi.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-ok">Tanpa root</span>
+        <span class="pill">Lokasi default: <code>reports/</code></span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>10 · Laporan</strong>.</li>
+        <li>HackWiFi mencari file <code>reports/hackwifi_*.json</code> terbaru. Jika belum ada, muncul pesan agar menjalankan Mode Auto dulu.</li>
+        <li>File dimuat lalu diekspor ulang di folder yang sama sebagai <code>.json</code>, <code>.html</code>, dan <code>.txt</code>. Ringkasan sumber &amp; output tampil di box.</li>
+      </ol>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Ekspor ulang laporan terbaru (default: JSON + HTML)
+python3 main.py report
+
+# Pilih format tertentu
+python3 main.py report --json --html --text
+
+# Tentukan file JSON sumber tertentu
+python3 main.py report --input reports/hackwifi_20261218_080000.json --text</code></pre>
+      </div>
+      <p class="small muted">Isi laporan mencakup: informasi sesi (SSID, BSSID, interface, waktu), daftar jaringan, serangan, handshake, hasil crack, WPS, wordgen, kredensial portal (bila ada), dan catatan sesi.</p>
+    </section>
+
+    <!-- ================= 11. BERSIHKAN ================= -->
+    <section class="doc-section" id="bersihkan">
+      <div class="section-head">
+        <div class="sec-ico">🧹</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 11</p>
+          <h2>Bersihkan Data</h2>
+          <p class="lead">Menghapus hasil capture dan laporan lama supaya folder tidak menyemak — dengan konfirmasi dan ringkasan di dalam box.</p>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="pill pill-ok">Tanpa root (file milik sendiri)</span>
+        <span class="pill pill-danger">Permanen — tidak ada recycle bin</span>
+        <span class="pill">Wordlist tidak dihapus</span>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>11 · Bersihkan Data</strong>.</li>
+        <li>Pilih cakupan:
+          <ul>
+            <li><strong>🗂 Hapus Semua Capture</strong> — file capture + sidecar airodump (<code>.cap</code>, <code>.pcap</code>, <code>.csv</code>, <code>.kismet.*</code>, <code>.log.csv</code>, dan file berawalan <code>hs_</code>).</li>
+            <li><strong>📄 Hapus Semua Laporan</strong> — semua file di folder laporan.</li>
+            <li><strong>🧹 Bersihkan Semua</strong> — capture + laporan sekaligus.</li>
+          </ul>
+        </li>
+        <li>Menu menampilkan jumlah file dan total ukuran tiap opsi.</li>
+        <li>Muncul layar <strong>⚠ Konfirmasi Hapus</strong>: pilih <em>✓ Ya, hapus N file</em> atau <em>↩ Batal</em>.</li>
+        <li>Layar proses menampilkan file yang dihapus, lalu ringkasan: <strong>Terhapus N/N file</strong>, <strong>Ruang dibebaskan</strong>, dan <strong>Lokasi</strong>.</li>
+      </ol>
+
+      <div class="callout tip">
+        <div class="ct">💡 Yang Aman</div>
+        <p><strong>Wordlist tidak ikut dihapus.</strong> Hanya file capture (dan sidecar) di folder capture serta file laporan di folder laporan. File tersembunyi (berawalan titik) juga dilewati.</p>
+      </div>
+
+      <h3>Cara Pakai via CLI</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Hapus capture saja (akan minta konfirmasi y/t)
+python3 main.py clean --captures
+
+# Hapus laporan saja tanpa konfirmasi
+python3 main.py clean --reports --yes
+
+# Hapus semuanya tanpa konfirmasi (capture + laporan)
+python3 main.py clean --yes
+
+# Jika ada file milik root, jalankan dengan sudo
+sudo python3 main.py clean --captures --yes</code></pre>
+      </div>
+      <p class="small muted">Tanpa <code>--captures</code> maupun <code>--reports</code>, perintah <code>clean</code> menghapus keduanya. Jika dijalankan non-interaktif tanpa <code>--yes</code>, CLI akan berhenti dengan peringatan dan tidak menghapus apa pun.</p>
+    </section>
+
+    <!-- ================= 12. PENGATURAN ================= -->
+    <section class="doc-section" id="pengaturan">
+      <div class="section-head">
+        <div class="sec-ico">⚙️</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 12</p>
+          <h2>Pengaturan</h2>
+          <p class="lead">Semua nilai default disimpan di <code>hackwifi_config.json</code> di folder proyek. Bisa diubah lewat menu atau edit file langsung.</p>
+        </div>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>12 · Pengaturan</strong>.</li>
+        <li>Untuk setiap field muncul prompt berisi nilai sekarang. Tekan <kbd>Enter</kbd> untuk mempertahankan nilai lama, atau ketik nilai baru.</li>
+        <li>Nilai tipe angka divalidasi; jika tidak valid, nilai lama dipertahankan dengan peringatan.</li>
+        <li>Pengaturan langsung disimpan ke <code>hackwifi_config.json</code>.</li>
+      </ol>
+
+      <h3>Daftar Field</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Key</th><th>Default</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td><code>interface</code></td><td><code>wlan0</code></td><td>Interface wireless. Jika tidak ada, otomatis diganti adapter asli (mis. <code>wlx...</code>).</td></tr>
+            <tr><td><code>scan_duration</code></td><td><code>10</code></td><td>Durasi scan (detik).</td></tr>
+            <tr><td><code>deauth_duration</code></td><td><code>30</code></td><td>Durasi serangan deauth / auth DoS (detik).</td></tr>
+            <tr><td><code>capture_duration</code></td><td><code>60</code></td><td>Durasi capture handshake, evil twin, PMKID, dan WPS dari menu (detik).</td></tr>
+            <tr><td><code>wordlist_path</code></td><td><code>wordlists/sample.txt</code></td><td>Wordlist default yang diprioritaskan di pemilih wordlist.</td></tr>
+            <tr><td><code>crack_backend</code></td><td><code>auto</code></td><td>Backend crack: <code>auto</code>, <code>hashcat</code>, <code>aircrack</code>, atau <code>python</code>.</td></tr>
+            <tr><td><code>portal_theme</code></td><td><code>cafe</code></td><td>Tema captive portal default.</td></tr>
+            <tr><td><code>portal_port</code></td><td><code>80</code></td><td>Port captive portal. Port &lt;1024 butuh root; gunakan 8080 tanpa root.</td></tr>
+            <tr><td><code>output_dir</code></td><td><code>captures</code></td><td>Folder output capture, wordlist, portal, dll.</td></tr>
+            <tr><td><code>report_dir</code></td><td><code>reports</code></td><td>Folder laporan JSON/HTML/TXT.</td></tr>
+            <tr><td><code>theme</code></td><td><code>matrix</code></td><td>Tema hacker UI: <code>matrix</code>, <code>cyberpunk</code>, <code>ghost</code>, <code>blood</code>, <code>terminal</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Contoh Isi File</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">json</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>{
+  "interface": "wlx001011002b30",
+  "scan_duration": 10,
+  "deauth_duration": 30,
+  "capture_duration": 60,
+  "wordlist_path": "wordlists/sample.txt",
+  "crack_backend": "auto",
+  "portal_theme": "cafe",
+  "portal_port": 80,
+  "output_dir": "captures",
+  "report_dir": "reports",
+  "theme": "cyberpunk"
+}</code></pre>
+      </div>
+      <p class="small muted">Ingin reset ke default? Hapus <code>hackwifi_config.json</code> lalu jalankan ulang — file baru akan dibuat otomatis.</p>
+    </section>
+
+    <!-- ================= 13. TEMA ================= -->
+    <section class="doc-section" id="tema">
+      <div class="section-head">
+        <div class="sec-ico">🎨</div>
+        <div>
+          <p class="eyebrow">Panduan Fitur · Menu 13</p>
+          <h2>Tema</h2>
+          <p class="lead">Ganti nuansa warna UI. Tema berlaku untuk menu, layar proses, dashboard, prompt, dan pesan hasil, lalu disimpan ke config.</p>
+        </div>
+      </div>
+
+      <h3>Cara Pakai di Menu</h3>
+      <ol class="steps">
+        <li>Pilih <strong>13 · Tema</strong>.</li>
+        <li>Pilih salah satu dari 5 tema (panah/angka + Enter). Muncul konfirmasi &amp; tampilan langsung berganti.</li>
+        <li>Tema tersimpan di <code>hackwifi_config.json</code> dan dipakai lagi saat menu dibuka berikutnya.</li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kunci</th><th>Nama</th><th>Nuansa</th></tr></thead>
+          <tbody>
+            <tr><td><code>matrix</code></td><td>Matrix</td><td>Hujan fosfor hijau. Klasik abadi.</td></tr>
+            <tr><td><code>cyberpunk</code></td><td>Cyberpunk</td><td>Neon magenta &amp; cyan. Kota malam.</td></tr>
+            <tr><td><code>ghost</code></td><td>Ghost</td><td>Statis putih dingin. Ada yang mengawasi.</td></tr>
+            <tr><td><code>blood</code></td><td>Blood</td><td>Merah di atas hitam. Tanpa ampun.</td></tr>
+            <tr><td><code>terminal</code></td><td>Terminal</td><td>CRT amber. Intrusi sekolah lama.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="ct">💡 Tips</div>
+        <p>Tema membutuhkan terminal truecolor/256 warna (mis. GNOME Terminal, Konsole, Alacritty, Kitty, Windows Terminal via WSL, VS Code terminal). Di terminal warna terbatas, teks tetap terbaca meski aksennya kurang kaya.</p>
+      </div>
+    </section>
+
+    <!-- ================= ALUR KERJA ================= -->
+    <section class="doc-section" id="alur">
+      <div class="section-head">
+        <div class="sec-ico">🧭</div>
+        <div>
+          <p class="eyebrow">Referensi · A</p>
+          <h2>Contoh Alur Kerja</h2>
+          <p class="lead">Empat skenario umum dari awal sampai akhir. Salin perintahnya sesuai kebutuhan.</p>
+        </div>
+      </div>
+
+      <h3>A · Recon Cepat Tanpa Root</h3>
+      <p>Cukup lihat-lihat jaringan sekitar dan pantau terus-menerus. Tidak perlu sudo.</p>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># 1. Scan selama 15 detik, urut sinyal terkuat
+python3 main.py scan --duration 15 --sort signal
+
+# 2. Buka dashboard live (r = rescan, q/Esc = keluar)
+python3 main.py dashboard
+
+# 3. Simpan snapshot dashboard ke file teks (opsional)
+python3 main.py dashboard --snapshot &gt; dashboard.txt</code></pre>
+      </div>
+      <p class="small muted">Versi menu: <code>python3 main.py</code> → pilih <strong>1 · Scan Jaringan</strong>, lalu <strong>7 · Dashboard</strong>.</p>
+
+      <h3>B · Tangkap Handshake lalu Crack</h3>
+      <p>Skenario klasik audit WPA: tangkap handshake (butuh sudo), buat wordlist bertarget, lalu uji crack.</p>
+      <ol class="steps">
+        <li><b>Tangkap handshake</b> (root) — perhatikan nama file hasilnya.</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py handshake --ssid "SUSENO" --duration 60 --output captures
+# contoh hasil: captures/hs_SUSENO_20261218_081148-01.cap</code></pre>
+      </div>
+      <ol class="steps" start="2">
+        <li><b>Buat wordlist dari SSID</b> (tanpa root).</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py wordgen --ssid "SUSENO" --extra suseno wifi --output captures/wordlist_SUSENO.txt</code></pre>
+      </div>
+      <ol class="steps" start="3">
+        <li><b>Crack capture</b> (tanpa root).</li>
+      </ol>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py crack --file captures/hs_SUSENO_20261218_081148-01.cap \
+  --ssid "SUSENO" --wordlist captures/wordlist_SUSENO.txt</code></pre>
+      </div>
+      <p class="small muted">Versi menu: <strong>3 · Tangkap Handshake</strong> → <strong>8 · Generator Wordlist</strong> → <strong>4 · Crack Password</strong>. Semua pemilih file/target sudah tersedia di layar.</p>
+
+      <h3>C · Mode Auto Penuh + Dashboard + Portal</h3>
+      <p>Jalankan seluruh rantai terhadap satu target (pilih di menu) sambil memantau di dashboard.</p>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Versi CLI: target dipilih otomatis (sinyal terkuat)
+sudo python3 main.py auto --extra-words kopi wifi 2026 --dashboard
+
+# Ditambah evil twin + portal di background, kredensial ke captures/portal
+sudo python3 main.py auto --evil-twin --portal --portal-theme hotel --portal-port 8080
+
+# Sementara itu dashboard bisa dibuka terpisah di terminal lain
+python3 main.py dashboard</code></pre>
+      </div>
+      <p class="small muted">Versi menu: <code>sudo python3 main.py</code> → <strong>9 · Mode Auto</strong> → pilih target di layar <strong>Pilih Target</strong> (Esc membatalkan) → proses berjalan di dalam box → laporan tersimpan di <code>reports/</code>.</p>
+
+      <h3>D · Bersih-bersih Setelah Selesai</h3>
+      <p>Hapus capture dan laporan lama, wordlist tetap aman.</p>
+      <div class="code-block">
+        <div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code># Lihat dulu apa yang akan dihapus (tanpa --yes → minta konfirmasi)
+python3 main.py clean
+
+# Hapus hanya laporan, tanpa konfirmasi
+python3 main.py clean --reports --yes
+
+# Hapus semua capture + laporan
+python3 main.py clean --captures --reports --yes</code></pre>
+      </div>
+      <p class="small muted">Versi menu: <strong>11 · Bersihkan Data</strong> → pilih cakupan → konfirmasi <em>Ya, hapus</em>.</p>
+    </section>
+
+    <!-- ================= REFERENSI CLI ================= -->
+    <section class="doc-section" id="cli">
+      <div class="section-head">
+        <div class="sec-ico">⌨️</div>
+        <div>
+          <p class="eyebrow">Referensi · B</p>
+          <h2>Referensi CLI</h2>
+          <p class="lead">Semua perintah CLI HackWiFi. Bantuan lengkap selalu tersedia lewat <code>python3 main.py --help</code> atau <code>python3 main.py &lt;perintah&gt; --help</code>.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="ct">ℹ️ Aturan Umum</div>
+        <ul>
+          <li>Nama interface default <code>wlan0</code>; bila tidak ada, otomatis diganti adapter wireless nyata. Anda tetap bisa menentukan sendiri dengan <code>--iface</code>.</li>
+          <li>Perintah serangan aktif, handshake, WPS, dan portal di port &lt;1024 butuh root.</li>
+          <li>Semua log berbahasa Indonesia; nama command, flag, dan key JSON tetap bahasa Inggris.</li>
+        </ul>
+      </div>
+
+      <details class="cli-cmd" open>
+        <summary><code>menu</code><span class="sum-desc">Buka menu interaktif (default tanpa perintah)</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless; disimpan ke config saat menu dibuka.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py
+python3 main.py menu --iface wlx001011002b30</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>scan</code><span class="sum-desc">Pindai jaringan WiFi di sekitar</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless.</td></tr>
+              <tr><td><code>--duration</code></td><td><code>10</code></td><td>Durasi scan dalam detik.</td></tr>
+              <tr><td><code>--sort</code></td><td><code>signal</code></td><td>Urutan: <code>signal</code>, <code>channel</code>, <code>ssid</code>, <code>security</code>.</td></tr>
+              <tr><td><code>--json</code></td><td>off</td><td>Keluarkan hasil dalam format JSON.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py scan --duration 15 --sort signal
+python3 main.py scan --json</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>deauth</code><span class="sum-desc">Serangan deautentikasi</span></summary>
+        <div class="det-body">
+          <div class="meta-row"><span class="pill pill-root">Butuh sudo</span></div>
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ssid</code></td><td>—</td><td>SSID target (dicari dari hasil scan).</td></tr>
+              <tr><td><code>--bssid</code></td><td>—</td><td>BSSID target; diprioritaskan bila diisi.</td></tr>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless.</td></tr>
+              <tr><td><code>--duration</code></td><td><code>30</code></td><td>Durasi serangan (detik).</td></tr>
+              <tr><td><code>--rate</code></td><td><code>32</code></td><td>Frame deauth per detik.</td></tr>
+              <tr><td><code>--clients</code></td><td>—</td><td>Daftar MAC klien tertentu (pisahkan spasi).</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py deauth --ssid "MyWiFi" --duration 30 --rate 32
+sudo python3 main.py deauth --bssid AA:BB:CC:DD:EE:FF --clients 11:22:33:44:55:66</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>handshake</code><span class="sum-desc">Tangkap handshake WPA 4-way</span></summary>
+        <div class="det-body">
+          <div class="meta-row"><span class="pill pill-root">Butuh sudo</span><span class="pill pill-info">Nama file: <code>hs_&lt;NamaWiFi&gt;_&lt;stamp&gt;-01.cap</code></span></div>
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ssid</code></td><td>—</td><td>SSID target.</td></tr>
+              <tr><td><code>--bssid</code></td><td>—</td><td>BSSID target.</td></tr>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless.</td></tr>
+              <tr><td><code>--duration</code></td><td><code>60</code></td><td>Durasi capture (detik).</td></tr>
+              <tr><td><code>--output</code></td><td><code>captures</code></td><td>Folder output file capture.</td></tr>
+              <tr><td><code>--no-deauth</code></td><td>off</td><td>Matikan serangan deauth (hanya mendengarkan).</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py handshake --ssid "MyWiFi" --duration 60 --output captures
+sudo python3 main.py handshake --ssid "MyWiFi" --no-deauth --duration 90</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>crack</code><span class="sum-desc">Crack password WPA dari file capture</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--file</code></td><td><span class="pill pill-root">Wajib</span></td><td>File capture (`.cap`/`.pcap`/`.hcxtrace`/`.hc22000`/`.hccapx`).</td></tr>
+              <tr><td><code>--ssid</code></td><td>—</td><td>SSID target (opsional).</td></tr>
+              <tr><td><code>--bssid</code></td><td>—</td><td>BSSID target (opsional).</td></tr>
+              <tr><td><code>--wordlist</code></td><td>—</td><td>Lokasi file wordlist.</td></tr>
+              <tr><td><code>--mode</code></td><td><code>dictionary</code></td><td><code>dictionary</code>, <code>brute</code>, <code>mask</code>, <code>rule</code>.</td></tr>
+              <tr><td><code>--backend</code></td><td><code>auto</code></td><td><code>auto</code>, <code>hashcat</code>, <code>aircrack</code>, <code>python</code>.</td></tr>
+              <tr><td><code>--min-length</code></td><td><code>8</code></td><td>Panjang minimal password (mode brute).</td></tr>
+              <tr><td><code>--max-length</code></td><td><code>14</code></td><td>Panjang maksimal password (mode brute).</td></tr>
+              <tr><td><code>--mask</code></td><td><code>?l?l?l?l?l?l?l?l</code></td><td>Pola mask (mode mask).</td></tr>
+              <tr><td><code>--max-attempts</code></td><td><code>100000</code></td><td>Batas tebakan untuk backend pure-Python.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py crack --file captures/hs_SUSENO_....cap --ssid "SUSENO" --wordlist captures/wordlist_SUSENO.txt
+python3 main.py crack --file captures/hs_SUSENO_....cap --mode brute --min-length 8 --max-length 12
+python3 main.py crack --file captures/hs_SUSENO_....cap --mode mask --mask "?l?l?l?l?l?l?l?l"
+python3 main.py crack --file captures/hs_SUSENO_....cap --mode rule --wordlist wordlists/sample.txt</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>wps</code><span class="sum-desc">Serangan WPS PIN / Pixie Dust</span></summary>
+        <div class="det-body">
+          <div class="meta-row"><span class="pill pill-root">Butuh sudo</span></div>
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ssid</code> / <code>--bssid</code></td><td>—</td><td>Target; tanpa keduanya akan pakai target terkuat hasil scan.</td></tr>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless.</td></tr>
+              <tr><td><code>--duration</code></td><td><code>300</code></td><td>Durasi serangan (detik).</td></tr>
+              <tr><td><code>--pixie</code></td><td>off</td><td>Pakai Pixie Dust (lebih cepat) alih-alih brute-force PIN.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py wps --ssid "MyWiFi" --duration 300
+sudo python3 main.py wps --ssid "MyWiFi" --pixie</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>attack</code><span class="sum-desc">Rantai penuh: scan + deauth + handshake</span></summary>
+        <div class="det-body">
+          <div class="meta-row"><span class="pill pill-root">Butuh sudo</span></div>
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ssid</code> / <code>--bssid</code></td><td>—</td><td>Target; jika kosong dipilih otomatis yang terkuat.</td></tr>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless.</td></tr>
+              <tr><td><code>--deauth-duration</code></td><td><code>30</code></td><td>Durasi deauth (detik).</td></tr>
+              <tr><td><code>--capture-duration</code></td><td><code>60</code></td><td>Durasi capture handshake (detik).</td></tr>
+              <tr><td><code>--output</code></td><td><code>captures</code></td><td>Folder output capture.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py attack --ssid "MyWiFi" --deauth-duration 30 --capture-duration 60</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>auto</code><span class="sum-desc">Full otomatis: scan → wordlist → (evil twin/portal) → deauth/handshake → crack → laporan</span></summary>
+        <div class="det-body">
+          <div class="meta-row"><span class="pill pill-root">Butuh sudo untuk serangan</span></div>
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless.</td></tr>
+              <tr><td><code>--wordlist</code></td><td>—</td><td>Wordlist untuk crack (dibuat otomatis bila kosong).</td></tr>
+              <tr><td><code>--output</code></td><td><code>captures</code></td><td>Folder output capture &amp; wordlist.</td></tr>
+              <tr><td><code>--report-dir</code></td><td><code>reports</code></td><td>Folder laporan hasil auto.</td></tr>
+              <tr><td><code>--no-wordgen</code></td><td>off</td><td>Lewati pembuatan wordlist otomatis.</td></tr>
+              <tr><td><code>--extra-words</code></td><td>—</td><td>Kata dasar tambahan untuk wordgen (pisah spasi).</td></tr>
+              <tr><td><code>--evil-twin</code></td><td>off</td><td>Jalankan AP evil twin di background.</td></tr>
+              <tr><td><code>--portal</code></td><td>off</td><td>Jalankan captive portal di background.</td></tr>
+              <tr><td><code>--portal-theme</code></td><td><code>cafe</code></td><td>Tema portal: cafe/hotel/airport/corporate/social/custom.</td></tr>
+              <tr><td><code>--portal-port</code></td><td><code>8080</code></td><td>Port captive portal.</td></tr>
+              <tr><td><code>--dashboard</code></td><td>off</td><td>Tampilkan dashboard live di background.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py auto --iface wlx001011002b30
+sudo python3 main.py auto --wordlist wordlists/sample.txt --no-wordgen
+sudo python3 main.py auto --evil-twin --portal --portal-theme cafe --portal-port 8080 --dashboard</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>report</code><span class="sum-desc">Buat / ekspor ulang laporan sesi</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--json</code></td><td>off</td><td>Ekspor ke JSON.</td></tr>
+              <tr><td><code>--html</code></td><td>off</td><td>Ekspor ke HTML.</td></tr>
+              <tr><td><code>--text</code></td><td>off</td><td>Ekspor ke teks biasa.</td></tr>
+              <tr><td><code>--input</code></td><td>laporan <code>hackwifi_*.json</code> terbaru di <code>reports/</code></td><td>File JSON sumber untuk diekspor ulang.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py report --json --html --text
+python3 main.py report --input reports/hackwifi_20261218_080000.json --html</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>portal</code><span class="sum-desc">Jalankan captive portal phishing untuk evil twin</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ssid</code></td><td><code>HackWiFi_Portal</code></td><td>SSID AP palsu yang ditampilkan.</td></tr>
+              <tr><td><code>--theme</code></td><td><code>cafe</code></td><td><code>cafe</code>, <code>hotel</code>, <code>airport</code>, <code>corporate</code>, <code>social</code>, <code>custom</code>.</td></tr>
+              <tr><td><code>--host</code></td><td><code>0.0.0.0</code></td><td>Alamat bind.</td></tr>
+              <tr><td><code>--port</code></td><td><code>80</code></td><td>Port listen. Gunakan 8080 tanpa sudo.</td></tr>
+              <tr><td><code>--output</code></td><td><code>portal_captures</code></td><td>Folder output kredensial.</td></tr>
+              <tr><td><code>--duration</code></td><td><code>0</code></td><td>Lama berjalan (detik); 0 = sampai Ctrl+C.</td></tr>
+              <tr><td><code>--list-themes</code></td><td>off</td><td>Tampilkan tema lalu keluar.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py portal --list-themes
+python3 main.py portal --ssid "Free_Cafe_WiFi" --theme cafe --port 8080
+sudo python3 main.py portal --ssid "Hotel_Guest" --theme hotel --port 80 --duration 3600</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>dashboard</code><span class="sum-desc">Dashboard live bertema hacker UI (auto scan)</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--iface</code></td><td><code>wlan0</code></td><td>Interface wireless (auto-resolve ke adapter nyata).</td></tr>
+              <tr><td><code>--duration</code></td><td><code>0</code></td><td>Lama berjalan (detik); 0 = sampai q/Esc/Ctrl+C.</td></tr>
+              <tr><td><code>--refresh</code></td><td><code>1.0</code></td><td>Interval refresh (detik).</td></tr>
+              <tr><td><code>--snapshot</code></td><td>off</td><td>Render satu frame berisi data scan lalu keluar.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py dashboard --iface wlx001011002b30
+python3 main.py dashboard --duration 60 --refresh 1.0
+python3 main.py dashboard --snapshot</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>clean</code><span class="sum-desc">Hapus hasil capture dan/atau laporan lama</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--captures</code></td><td>off</td><td>Hapus hanya file capture (+ sidecar).</td></tr>
+              <tr><td><code>--reports</code></td><td>off</td><td>Hapus hanya file laporan.</td></tr>
+              <tr><td><code>--yes</code>, <code>-y</code></td><td>off</td><td>Hapus tanpa konfirmasi (wajib untuk mode non-interaktif).</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py clean --captures --yes
+python3 main.py clean --reports --yes
+python3 main.py clean --yes</code></pre></div>
+        </div>
+      </details>
+
+      <details class="cli-cmd">
+        <summary><code>wordgen</code><span class="sum-desc">Buat wordlist otomatis dari SSID/BSSID target</span></summary>
+        <div class="det-body">
+          <div class="table-wrap"><table class="compact">
+            <thead><tr><th>Opsi</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><code>--ssid</code></td><td>—</td><td>SSID target. Tanpa <code>--ssid</code>/<code>--bssid</code>, CLI memakai demo <code>CoffeeShopWiFi</code>.</td></tr>
+              <tr><td><code>--bssid</code></td><td>—</td><td>BSSID target (angka MAC ikut diolah).</td></tr>
+              <tr><td><code>--extra</code></td><td>—</td><td>Kata dasar tambahan (pisahkan spasi).</td></tr>
+              <tr><td><code>--output</code></td><td><code>wordlists/generated.txt</code></td><td>Lokasi file wordlist output.</td></tr>
+              <tr><td><code>--max-words</code></td><td><code>20000</code></td><td>Batas maksimal kata yang dibuat.</td></tr>
+              <tr><td><code>--show-sample</code></td><td>off</td><td>Tampilkan 20 kandidat pertama.</td></tr>
+            </tbody>
+          </table></div>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py wordgen --ssid "CoffeeShopWiFi" --extra coffee wifi --show-sample
+python3 main.py wordgen --ssid "MyNetwork" --bssid "AA:BB:CC:DD:EE:FF" --output wordlists/target.txt</code></pre></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= OUTPUT ================= -->
+    <section class="doc-section" id="output">
+      <div class="section-head">
+        <div class="sec-ico">🗂️</div>
+        <div>
+          <p class="eyebrow">Referensi · C</p>
+          <h2>Struktur File &amp; Lokasi Output</h2>
+          <p class="lead">Ke mana saja file hasil HackWiFi disimpan, dan bagaimana pola penamaannya.</p>
+        </div>
+      </div>
+
+      <div class="code-block" data-nohl>
+        <div class="code-head"><span class="code-lang">struktur proyek</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>hackwifi/
+├── main.py                  # CLI orchestrator + launcher menu
+├── index.html               # dokumentasi ini
+├── README.md
+├── requirements.txt
+├── hackwifi_config.json     # pengaturan (dibuat otomatis)
+├── hackwifi.rule            # rule hashcat sementara (bila mode rule)
+├── hackwifi/
+│   ├── ui.py                # tema, menu panah, layar proses, prompt
+│   ├── menu.py              # handler menu + config + helper cleanup
+│   ├── scanner.py           # discovery WiFi multi-backend
+│   ├── attacks.py           # deauth, beacon, evil twin, PMKID, auth DoS
+│   ├── handshake.py         # capture WPA 4-way + naming file
+│   ├── cracker.py           # crack engine (aircrack/hashcat/python)
+│   ├── wps.py               # WPS PIN &amp; Pixie Dust
+│   ├── portal.py            # captive portal (6 tema)
+│   ├── dashboard.py         # dashboard live hacker UI
+│   ├── wordgen.py           # generator wordlist dari SSID
+│   ├── report.py            # laporan JSON / HTML / TXT
+│   └── utils.py             # banner, warna, log, tool discovery
+├── captures/                # output default capture &amp; wordlist
+│   └── portal/              # kredensial portal dari menu
+├── reports/                 # laporan hackwifi_&lt;stamp&gt;.{json,html,txt}
+├── wordlists/               # sample &amp; wordlist buatan CLI
+└── portal_captures/         # kredensial portal dari CLI</code></pre>
+      </div>
+
+      <h3>Pola Nama File</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Jenis</th><th>Pola</th><th>Lokasi</th></tr></thead>
+          <tbody>
+            <tr><td>Capture handshake</td><td><code>hs_&lt;NamaWiFi&gt;_&lt;YYYYMMDD_HHMMSS&gt;-01.cap</code></td><td><code>captures/</code> (atau <code>--output</code>)</td></tr>
+            <tr><td>Sidecar airodump</td><td>nama sama + <code>.csv</code>, <code>.kismet.csv</code>, <code>.kismet.netxml</code>, <code>.log.csv</code></td><td>folder yang sama dengan capture</td></tr>
+            <tr><td>Wordlist dari menu</td><td><code>wordlist_&lt;NamaWiFi&gt;.txt</code></td><td><code>captures/</code></td></tr>
+            <tr><td>Wordlist Mode Auto</td><td><code>wordlist_&lt;NamaWiFi&gt;_&lt;stamp&gt;.txt</code></td><td><code>captures/</code> (atau <code>--output</code>)</td></tr>
+            <tr><td>Wordlist CLI wordgen</td><td>bebas, default <code>generated.txt</code></td><td><code>wordlists/</code> (atau <code>--output</code>)</td></tr>
+            <tr><td>Laporan</td><td><code>hackwifi_&lt;YYYYMMDD_HHMMSS&gt;.json / .html / .txt</code></td><td><code>reports/</code></td></tr>
+            <tr><td>Kredensial portal (menu)</td><td><code>creds_&lt;SSID&gt;_&lt;stamp&gt;.json / .csv</code></td><td><code>captures/portal/</code></td></tr>
+            <tr><td>Kredensial portal (CLI)</td><td><code>creds_&lt;SSID&gt;_&lt;stamp&gt;.json / .csv</code></td><td><code>portal_captures/</code> (atau <code>--output</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <div class="ct">⚠️ Kepemilikan File</div>
+        <p>File yang dibuat saat menjalankan HackWiFi dengan <code>sudo</code> akan dimiliki <code>root</code>. Jika nanti ingin menghapus atau memindahkannya sebagai user biasa dan muncul error izin, jalankan perintah bersihkan dengan <code>sudo</code> atau ubah kepemilikan: <code>sudo chown -R $USER:$USER captures reports</code>.</p>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="doc-section" id="faq">
+      <div class="section-head">
+        <div class="sec-ico">🛠️</div>
+        <div>
+          <p class="eyebrow">Referensi · D</p>
+          <h2>FAQ &amp; Troubleshooting</h2>
+          <p class="lead">Masalah yang paling sering muncul beserta solusinya. Klik pertanyaan untuk membuka jawaban.</p>
+        </div>
+      </div>
+
+      <details class="faq" open>
+        <summary>Kenapa interface saya jadi <code>wlx...</code> dan bukan <code>wlan0</code>?</summary>
+        <div class="det-body">
+          <p>HackWiFi otomatis memeriksa apakah interface di konfigurasi ada. Jika <code>wlan0</code> tidak ditemukan, ia memilih adapter wireless nyata yang terpasang — dongle USB biasanya diberi nama <code>wlx&lt;MAC&gt;</code> (mis. <code>wlx001011002b30</code>) oleh sistem. Nilai baru langsung disimpan ke <code>hackwifi_config.json</code>. Anda juga bisa menentukannya manual:</p>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>python3 main.py menu --iface wlx001011002b30
+# atau ubah "interface" di hackwifi_config.json / menu Pengaturan</code></pre></div>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Muncul pesan “butuh akses root — jalankan dengan sudo”. Kenapa?</summary>
+        <div class="det-body">
+          <p>Serangan aktif (deauth, beacon, evil twin, PMKID, auth DoS), tangkap handshake, dan WPS membutuhkan akses raw socket / monitor mode. Tanpa root, HackWiFi menolak dengan aman daripada gagal setengah jalan. Jalankan ulang dengan:</p>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py</code></pre></div>
+          <p>Scan, dashboard, wordgen, laporan, bersihkan data, dan crack tetap bisa dijalankan tanpa root.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Scan tidak menemukan jaringan, atau dashboard kosong?</summary>
+        <div class="det-body">
+          <ul>
+            <li>Pastikan adapter ada dan tidak diblokir: <code>nmcli device status</code>, <code>rfkill list</code>.</li>
+            <li>Jika adapter sedang dipakai tool monitor mode (mis. sisa <code>airmon-ng</code>), <code>nmcli</code> bisa tidak melihat jaringan. Kembalikan ke mode managed: <code>sudo airmon-ng stop wlan0mon</code> atau <code>sudo nmcli device set wlx... managed yes</code>.</li>
+            <li>Perpanjang durasi scan (10–15 detik) dan pastikan adapter tidak terhalang.</li>
+            <li>Cek manual backend: <code>nmcli -f SSID,BSSID,CHAN,SIGNAL,SECURITY dev wifi list --rescan yes</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Interface tidak ditemukan / tidak ada adapter wireless?</summary>
+        <div class="det-body">
+          <p>Lihat semua interface dengan <code>ip link show</code> atau <code>nmcli device status</code>. Pada laptop dengan dongle USB, pastikan dongle terpasang erat dan dikenali (<code>lsusb</code>, <code>dmesg | tail</code>). Jika nama interface berbeda, isi lewat menu <strong>Pengaturan</strong> atau flag <code>--iface</code>.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Handshake tidak pernah tertangkap. Apa yang salah?</summary>
+        <div class="det-body">
+          <ul>
+            <li><strong>Jarak/sinyal</strong>: dekatkan adapter ke target (idealnya &gt; −70 dBm).</li>
+            <li><strong>Klien</strong>: deauth hanya memicu handshake jika ada klien terhubung atau perangkat target mencoba reconnect. Coba ulangi saat ada aktivitas.</li>
+            <li><strong>Durasi</strong>: perpanjang capture, mis. <code>--duration 120</code> atau ubah <code>capture_duration</code> di Pengaturan.</li>
+            <li><strong>Root &amp; tool</strong>: pastikan dijalankan dengan sudo dan <code>airodump-ng</code>/<code>aireplay-ng</code> terpasang (<code>which airodump-ng</code>).</li>
+            <li><strong>Kanal</strong>: pastikan adapter bisa mengikuti kanal target; beberapa dongle hanya mendukung 2.4 GHz.</li>
+            <li><strong>Verifikasi</strong>: cek file hasil dengan <code>aircrack-ng captures/hs_Nama_....cap</code>. Harus muncul informasi handshake (mis. <code>1 handshake</code>).</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Crack gagal atau backend bermasalah?</summary>
+        <div class="det-body">
+          <ul>
+            <li><strong>.cap/.pcap dengan auto</strong> akan memakai <code>aircrack-ng</code> bila terpasang. Kalau belum ada: <code>sudo apt install aircrack-ng</code>.</li>
+            <li><strong>hashcat</strong> tidak bisa membaca <code>.cap</code> langsung; perlu konversi ke <code>.hc22000</code>/<code>.hccapx</code> (mis. dengan <code>hcxpcapngtool</code>). Jika tool konversi tidak ada, HackWiFi otomatis beralih ke <code>aircrack-ng</code>.</li>
+            <li><strong>Capture tidak berisi handshake</strong>: crack sekuat apa pun akan gagal. Cek dengan <code>aircrack-ng file.cap</code> dulu.</li>
+            <li><strong>Password di luar kamus</strong>: coba <a href="#wordgen">wordgen</a> dengan SSID target, tambah <code>--extra</code>, atau mode brute/mask untuk ruang tebakan lebih luas.</li>
+            <li>Ingin memaksa backend: <code>--backend aircrack</code>, <code>--backend hashcat</code>, atau <code>--backend python</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Mode Auto kok langsung jalan tanpa pilih target?</summary>
+        <div class="det-body">
+          <p><strong>Di menu, sekarang tidak lagi.</strong> Mode Auto memanggil layar <strong>Pilih Target</strong> terlebih dahulu; tidak ada deauth/wordlist yang berjalan sebelum Anda memilih. Tekan <kbd>Esc</kbd> untuk membatalkan seluruh mode auto. Yang otomatis memilih target terkuat hanyalah perintah CLI <code>python3 main.py auto</code> (untuk otomasi) dan <code>attack</code> — di sana Anda bisa menentukan target lewat <code>--ssid</code> atau <code>--bssid</code>.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Bisakah nama file capture diubah jadi nama WiFi?</summary>
+        <div class="det-body">
+          <p>Sudah otomatis! File capture dinamai <code>hs_&lt;NamaWiFi&gt;_&lt;timestamp&gt;-01.cap</code>, misalnya <code>hs_SUSENO_20261218_081148-01.cap</code>. Spasi dan simbol diubah menjadi garis bawah, aksen/emoji dinormalisasi. SSID tersembunyi atau kosong memakai BSSID sebagai fallback. File lama yang dibuat sebelum perubahan tetap memakai nama BSSID-nya.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Apakah “Bersihkan Data” menghapus wordlist saya?</summary>
+        <div class="det-body">
+          <p>Tidak. <strong>Hapus Semua Capture</strong> hanya menghapus file capture (<code>.cap</code>, <code>.pcap</code>, <code>.pcapng</code>, <code>.hcxtrace</code>, serta sidecar airodump dan file berawalan <code>hs_</code>) di folder output. <strong>Hapus Semua Laporan</strong> hanya menghapus isi folder laporan. Wordlist seperti <code>wordlist_*.txt</code> tidak disentuh.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Gagal menghapus capture: “Permission denied” / file milik root</summary>
+        <div class="det-body">
+          <p>File yang dibuat saat menjalankan dengan <code>sudo</code> dimiliki root. Hapus dengan sudo:</p>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>sudo python3 main.py clean --captures --yes
+# atau ubah kepemilikan folder:
+sudo chown -R "$USER":"$USER" captures reports</code></pre></div>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Tampilan UI terpotong atau berantakan di terminal kecil?</summary>
+        <div class="det-body">
+          <p>UI membaca ukuran terminal secara langsung dan menyesuaikan layout: 2-panel di terminal lebar, 1-panel ringkas di terminal sempit, dan scroll window di terminal pendek. Untuk pengalaman terbaik gunakan minimal <strong>80×24</strong> (60×20 masih berfungsi). Perbesar jendela terminal atau kurangi ukuran font terminal. Pastikan terminal mendukung UTF-8 dan warna ANSI.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Portal gagal jalan / “Permission denied” di port 80?</summary>
+        <div class="det-body">
+          <p>Port di bawah 1024 (termasuk 80) butuh root. Pilih salah satu:</p>
+          <ul>
+            <li>Jalankan dengan <code>sudo python3 main.py</code>.</li>
+            <li>Pakai port tinggi: ubah <code>portal_port</code> di Pengaturan ke <code>8080</code>, atau CLI: <code>python3 main.py portal --port 8080 --theme cafe</code>.</li>
+            <li>Pastikan library Flask terpasang: <code>pip install flask</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Di mana laporan tersimpan dan bagaimana membukanya?</summary>
+        <div class="det-body">
+          <p>Di folder <code>reports/</code> dengan nama <code>hackwifi_&lt;timestamp&gt;.json</code>, <code>.html</code>, dan <code>.txt</code>. Buka file HTML di browser untuk tampilan rapi, atau file JSON untuk diolah lagi. Ekspor ulang kapan saja lewat menu <strong>10 · Laporan</strong> atau perintah <code>python3 main.py report</code>.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Kenapa output portal di menu masuk <code>captures/portal/</code>, bukan <code>portal_captures/</code>?</summary>
+        <div class="det-body">
+          <p>Menu memakai folder output dari Pengaturan (<code>output_dir</code>, default <code>captures</code>) dengan subfolder <code>portal/</code>, sehingga semua hasil satu sesi terkumpul. Perintah CLI <code>portal</code> default-nya <code>portal_captures/</code>, tapi bisa diarahkan dengan <code>--output captures/portal</code> bila ingin sama.</p>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Bagaimana mereset pengaturan ke default?</summary>
+        <div class="det-body">
+          <p>Hapus file <code>hackwifi_config.json</code> di folder proyek, lalu jalankan menu/perintah lagi — file baru akan dibuat otomatis dengan nilai default.</p>
+          <div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button class="copy-btn" type="button">Salin</button></div>
+<pre><code>rm -f hackwifi_config.json</code></pre></div>
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary>Apakah HackWiFi butuh internet?</summary>
+        <div class="det-body">
+          <p>Tidak untuk menjalankan toolkit maupun membuka dokumentasi ini — semua berjalan lokal. Internet hanya dibutuhkan saat pertama kali memasang dependency (<code>pip install -r requirements.txt</code>, <code>sudo apt install ...</code>).</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= GLOSARIUM ================= -->
+    <section class="doc-section" id="glosarium">
+      <div class="section-head">
+        <div class="sec-ico">📚</div>
+        <div>
+          <p class="eyebrow">Referensi · E</p>
+          <h2>Glosarium</h2>
+          <p class="lead">Istilah teknis yang sering muncul, dijelaskan singkat dengan bahasa sehari-hari.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Istilah</th><th>Arti singkat</th></tr></thead>
+          <tbody>
+            <tr><td>SSID</td><td>Nama WiFi yang terlihat saat mencari jaringan (mis. <code>SUSENO</code>).</td></tr>
+            <tr><td>BSSID</td><td>Alamat MAC unik milik access point / router untuk sebuah SSID.</td></tr>
+            <tr><td>Interface</td><td>Nama perangkat jaringan di Linux, mis. <code>wlan0</code> atau <code>wlx001011002b30</code>.</td></tr>
+            <tr><td>Monitor mode</td><td>Mode adapter WiFi untuk mendengarkan semua paket udara (bukan hanya yang ditujukan ke kita). Dibutuhkan banyak serangan.</td></tr>
+            <tr><td>Deauth</td><td>Paket “putuskan koneksi” palsu yang membuat klien terputus dari WiFi lalu mencoba terhubung ulang.</td></tr>
+            <tr><td>Handshake WPA 4-way</td><td>Proses tukar-menukar kunci saat klien login ke WPA/WPA2. Capture-nya bisa diuji tebak password-nya secara offline.</td></tr>
+            <tr><td>PMKID</td><td>Identifier terkait kunci yang bisa ditangkap dari access point tanpa perlu ada klien terhubung.</td></tr>
+            <tr><td>Evil Twin</td><td>Access point palsu yang meniru SSID asli untuk menjebak klien terhubung ke sana.</td></tr>
+            <tr><td>Captive Portal</td><td>Halaman login yang biasanya muncul setelah terhubung ke WiFi publik (hotel, kafe, bandara).</td></tr>
+            <tr><td>WPS</td><td>Fitur “tombol/ PIN” untuk menghubungkan perangkat ke router tanpa mengetik password. PIN 8 digit bisa dicoba bila WPS aktif.</td></tr>
+            <tr><td>Pixie Dust</td><td>Teknik serangan WPS yang memanfaatkan kelemahan pembangkit angka acak (RNG) router.</td></tr>
+            <tr><td>Wordlist</td><td>File berisi daftar kata sandi kandidat, satu per baris.</td></tr>
+            <tr><td>Dictionary / Brute / Mask / Rule</td><td>Metode crack: coba daftar kata / semua kombinasi / pola tertentu / daftar kata yang dimutasi.</td></tr>
+            <tr><td>Backend</td><td>Mesin yang menjalankan crack: <code>aircrack-ng</code>, <code>hashcat</code>, atau Python murni.</td></tr>
+            <tr><td>Sidecar (file pendamping)</td><td>File tambahan yang ditulis airodump-ng di samping <code>.cap</code>: <code>.csv</code>, <code>.kismet.*</code>, <code>.log.csv</code>.</td></tr>
+            <tr><td>Root / sudo</td><td>Hak akses administrator di Linux. Diperlukan untuk mengubah mode adapter dan mengirim paket mentah.</td></tr>
+            <tr><td>nmcli</td><td>Tool baris perintah NetworkManager untuk mengelola koneksi &amp; scan WiFi.</td></tr>
+            <tr><td>airodump-ng / aireplay-ng / aircrack-ng</td><td>Tool suite aircrack-ng: perekam paket WiFi / pengirim paket serangan / pemecah password WPA.</td></tr>
+            <tr><td>hashcat</td><td>Program crack password berbasis GPU yang sangat cepat.</td></tr>
+            <tr><td>mdk4</td><td>Tool untuk mengirim paket-paket khusus WiFi seperti beacon palsu dan banjir autentikasi.</td></tr>
+            <tr><td>reaver / wash</td><td>Tool serangan WPS (PIN brute-force / memindai jaringan ber-WPS).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout danger" style="margin-top:22px">
+        <div class="ct">⚖️ Ingat</div>
+        <p>Semua kemampuan di dokumentasi ini ditujukan untuk <strong>audit keamanan yang sah</strong>: jaringan sendiri, lab training, atau engagement dengan izin tertulis. Anda bertanggung jawab penuh atas tindakan Anda.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="f-brand">☠ HACKWIFI <span>v3.0</span> · <span>dev by M4sr</span> · KUASAI UDARA · KENDALIKAN SINYAL</div>
+      <div>Dokumentasi offline satu file — <code>index.html</code>. Buka kapan saja tanpa internet.</div>
+    </footer>
+  </main>
+</div>
+
+<button class="to-top" id="toTop" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">↑</button>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------------- Sidebar drawer (mobile) ---------------- */
+  var sidebar = $("#sidebar");
+  var overlay = $("#overlay");
+  var menuBtn = $("#menuBtn");
+  var body = document.body;
+
+  function setDrawer(open) {
+    sidebar.classList.toggle("open", open);
+    overlay.classList.toggle("show", open);
+    body.classList.toggle("nav-open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.textContent = open ? "✕" : "☰";
+  }
+  function closeDrawer() { setDrawer(false); }
+
+  menuBtn.addEventListener("click", function () {
+    setDrawer(!sidebar.classList.contains("open"));
+  });
+  overlay.addEventListener("click", closeDrawer);
+  $$(".nav-link").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (window.innerWidth <= 980) closeDrawer();
+    });
+  });
+
+  /* ---------------- Search / filter TOC ---------------- */
+  var search = $("#navSearch");
+  var groups = $$(".nav-group");
+  var links = $$(".nav-link");
+  var navEmpty = $("#navEmpty");
+
+  var keywords = {
+    "ringkasan": "tentang fitur peta etika hukum peringatan",
+    "instalasi": "install setup pip apt requirements tool sistem monitor mode sudo root",
+    "mulai": "jalankan navigasi tombol keyboard panah enter esc tampilan ui resize",
+    "menu": "daftar menu utama nomor",
+    "scan": "pindai wifi jaringan nmcli sinyal target bssid ssid json",
+    "serangan": "attack deauth beacon flood evil twin pmkid auth dos mdk4",
+    "handshake": "tangkap capture wpa airodump hs nama file cap sidecar",
+    "crack": "password wordlist dictionary brute mask rule hashcat aircrack backend",
+    "wps": "pixie dust pin reaver wash brute force",
+    "portal": "captive portal phishing halaman login tema cafe hotel airport corporate social custom flask",
+    "dashboard": "live monitor auto scan rescan snapshot r q esc",
+    "wordgen": "generator wordlist kamus ssid bssid extra",
+    "auto": "otomatis full rantai laporan pilih target",
+    "laporan": "report json html txt ekspor",
+    "bersihkan": "clean hapus delete capture laporan sampah bersih",
+    "pengaturan": "settings config pengaturan interface durasi backend port",
+    "tema": "theme matrix cyberpunk ghost blood terminal warna",
+    "alur": "contoh workflow skenario langkah recon",
+    "cli": "command referensi opsi flag argumen bantuan help",
+    "output": "file struktur folder lokasi nama pola capture laporan wordlist",
+    "faq": "troubleshooting error masalah gagal tanya jawab",
+    "glosarium": "istilah arti kamus ssid bssid handshake pmkid"
+  };
+
+  function applySearch(q) {
+    q = (q || "").trim().toLowerCase();
+    var totalVisible = 0;
+    groups.forEach(function (group) {
+      var visible = 0;
+      $$(".nav-link", group).forEach(function (a) {
+        var href = a.getAttribute("href").slice(1);
+        var hay = (a.textContent + " " + (keywords[href] || "")).toLowerCase();
+        var match = !q || hay.indexOf(q) !== -1;
+        a.classList.toggle("hidden", !match);
+        if (match) visible++;
+      });
+      group.classList.toggle("hidden", visible === 0);
+      totalVisible += visible;
+    });
+    navEmpty.classList.toggle("show", totalVisible === 0);
+  }
+  search.addEventListener("input", function () { applySearch(search.value); });
+  search.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      var first = $(".nav-link:not(.hidden)");
+      if (first) {
+        var id = first.getAttribute("href");
+        first.click();
+        var target = $(id);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else if (e.key === "Escape") {
+      search.value = "";
+      applySearch("");
+      search.blur();
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable);
+    if (e.key === "Escape" && sidebar.classList.contains("open")) {
+      closeDrawer();
+      return;
+    }
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      if (window.innerWidth <= 980) setDrawer(true);
+      search.focus();
+      search.select();
+    }
+  });
+
+  /* ---------------- Code highlight ---------------- */
+  function escHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function highlight(code) {
+    var raw = code.textContent;
+    code.dataset.raw = raw;
+    var block = code.closest ? code.closest(".code-block") : null;
+    if (block && block.hasAttribute("data-nohl")) return;
+
+    var lines = raw.replace(/\n$/, "").split("\n");
+    var html = lines.map(function (line) {
+      if (!line.trim()) return "";
+      var esc = escHtml(line);
+      var comment = esc.match(/^(\s*)(#.*)$/);
+      if (comment) {
+        return comment[1] + '<span class="tok-com">' + comment[2] + "</span>";
+      }
+      var strings = [];
+      var out = esc.replace(/"[^"]*"|'[^']*'/g, function (m) {
+        strings.push(m);
+        return "\u0001" + (strings.length - 1) + "\u0001";
+      });
+      out = out.replace(/(^|\s)(--?[A-Za-z0-9][\w-]*)/g, function (m, a, b) {
+        return a + '<span class="tok-flag">' + b + "</span>";
+      });
+      out = out.replace(/^(\s*)(python3|sudo|pip3?|apt|cd|git|nmcli|which|ip|iw|aircrack-ng|airmon-ng|rm)\b/, function (m, a, b) {
+        return a + '<span class="tok-cmd">' + b + "</span>";
+      });
+      out = out.replace(/\u0001(\d+)\u0001/g, function (m, i) {
+        return '<span class="tok-str">' + strings[+i] + "</span>";
+      });
+      return out;
+    }).join("\n");
+    code.innerHTML = html;
+  }
+  $$(".code-block pre code").forEach(highlight);
+
+  /* ---------------- Copy buttons ---------------- */
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.left = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+        return fallbackCopy(text);
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  $$(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var block = btn.closest(".code-block");
+      var code = block ? block.querySelector("code") : null;
+      if (!code) return;
+      var text = code.dataset.raw != null ? code.dataset.raw : code.textContent;
+      copyText(text).then(function (ok) {
+        var old = btn.textContent;
+        btn.textContent = ok ? "Tersalin ✓" : "Gagal menyalin";
+        btn.classList.toggle("copied", ok);
+        setTimeout(function () {
+          btn.textContent = old;
+          btn.classList.remove("copied");
+        }, 1500);
+      });
+    });
+  });
+
+  /* ---------------- Scroll progress, spy, to-top ---------------- */
+  var progress = $("#progress");
+  var toTop = $("#toTop");
+  var navLinks = $$(".nav-link");
+  var linkById = {};
+  navLinks.forEach(function (a) { linkById[a.getAttribute("href").slice(1)] = a; });
+  var tracked = $$("main section[id]").filter(function (s) { return linkById[s.id]; });
+  var lastActive = null;
+  var ticking = false;
+
+  function updateScroll() {
+    ticking = false;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var docH = document.documentElement.scrollHeight - window.innerHeight;
+    if (progress) {
+      progress.style.width = (docH > 0 ? Math.max(0, Math.min(100, (y / docH) * 100)) : 0) + "%";
+    }
+    if (toTop) toTop.classList.toggle("show", y > 520);
+
+    var current = null;
+    for (var i = 0; i < tracked.length; i++) {
+      if (tracked[i].getBoundingClientRect().top <= 132) current = tracked[i];
+      else break;
+    }
+    if (docH > 0 && (docH - y) < 30 && tracked.length) {
+      current = tracked[tracked.length - 1];
+    }
+    var activeLink = current ? linkById[current.id] : null;
+    if (activeLink !== lastActive) {
+      if (lastActive) lastActive.classList.remove("active");
+      if (activeLink) {
+        activeLink.classList.add("active");
+        if (window.innerWidth > 980 && sidebar) {
+          var r = activeLink.getBoundingClientRect();
+          var sr = sidebar.getBoundingClientRect();
+          if (r.top < sr.top + 80 || r.bottom > sr.bottom - 16) {
+            sidebar.scrollTop += (r.top - sr.top) - sr.height / 2 + r.height / 2;
+          }
+        }
+      }
+      lastActive = activeLink;
+    }
+  }
+  function requestScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateScroll);
+    }
+  }
+  window.addEventListener("scroll", requestScroll, { passive: true });
+  window.addEventListener("resize", requestScroll);
+  if (toTop) {
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 980 && sidebar.classList.contains("open")) closeDrawer();
+  });
+  updateScroll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# ============================================================
+# HackWiFi — .gitignore
+# Jangan pernah commit data hasil audit / kredensial / capture.
+# ============================================================
+
+# --- Virtual environment ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# --- Data hasil runtime (sensitif) ---
+captures/
+reports/
+portal_captures/
+*.cap
+*.pcap
+*.pcapng
+*.hc22000
+*.hccapx
+*.hcxtrace
+*.kismet.csv
+*.kismet.netxml
+*.log.csv
+*.csv
+*.log
+hackwifi.rule
+hackwifi_config.json
+
+# --- Wordlist hasil generate (sample tetap disertakan) ---
+wordlists/*
+!wordlists/sample.txt
+!wordlists/.gitkeep
+
+# --- Editor / OS ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
